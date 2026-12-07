@@ -4,6 +4,10 @@ import museumCutout from './assets/museum-cutout.png';
 import museumPhoto from './assets/museum-photo.jpg';
 import loginHeroBackground from './assets/login-hero-bg.png';
 import museumLogo from './assets/museum-logo.png';
+import gedungAImage from './assets/gedung-a.png';
+import gedungBImage from './assets/gedung-b.png';
+import gedungCDImage from './assets/gedung-cd.png';
+import gedungBTImage from './assets/gedung-bt.png';
 import { TopRightCloudOrnament, LoginCloudCornerWeb } from './Ornaments';
 import AdminApp from './AdminApp';
 import {
@@ -203,9 +207,7 @@ const ABOUT_BUILDINGS = {
     detail:
       'Bangunan ikonik dengan menara kembar dan jendela kaca patri yang menggambarkan kemegahan arsitektur Lawang Sewu.',
     tags: ['Kaca patri', 'Tangga megah', 'Menara air'],
-    topBarColor: '#D6C499',
-    bottomBarColor: '#818A6E',
-    hasGalleryInterior: false,
+    image: gedungAImage,
   },
   gedungB: {
     tabLabel: 'Gedung B',
@@ -214,9 +216,7 @@ const ABOUT_BUILDINGS = {
     detail:
       'Memamerkan koleksi dan cerita tentang perkeretaapian serta perjalanan bangunan dari masa ke masa.',
     tags: ['Koleksi kereta api', 'Foto lama', 'Dokumen'],
-    topBarColor: '#C9B79C',
-    bottomBarColor: '#6D7A63',
-    hasGalleryInterior: true,
+    image: gedungBImage,
   },
   gedungCD: {
     tabLabel: 'Gedung C & D',
@@ -225,9 +225,7 @@ const ABOUT_BUILDINGS = {
     detail:
       'Lorong panjang dengan deretan pintu tinggi yang cocok untuk berfoto dan menikmati arsitektur kolonial.',
     tags: ['Lorong pintu', 'Spot foto', 'Halaman dalam'],
-    topBarColor: '#D6C499',
-    bottomBarColor: '#818A6E',
-    hasGalleryInterior: false,
+    image: gedungCDImage,
   },
   bawahTanah: {
     tabLabel: 'Ruang Bawah Tanah',
@@ -236,9 +234,7 @@ const ABOUT_BUILDINGS = {
     detail:
       'Area di bawah gedung yang punya kisah tersendiri. Dibuka sesuai jadwal dan kondisi, tanyakan petugas dulu.',
     tags: ['Dengan pemandu', 'Sesuai jadwal'],
-    topBarColor: '#D6C499',
-    bottomBarColor: '#818A6E',
-    hasGalleryInterior: false,
+    image: gedungBTImage,
   },
 };
 
@@ -3170,34 +3166,12 @@ export default function App() {
                           ABOUT_BUILDINGS[aboutBuildingKey] || ABOUT_BUILDINGS.gedungA;
                         return (
                           <div className="rounded-2xl bg-[#FFFDF9] border border-[#E4D7BE] overflow-hidden shadow-2xs">
-                            <div className="md:hidden">
-                              {currentBuilding.hasGalleryInterior ? (
-                                <div className="relative h-28 w-full overflow-hidden bg-[#ECE6DA] border-b border-[#DDD2BE]">
-                                  <svg
-                                    viewBox="0 0 380 120"
-                                    preserveAspectRatio="xMidYMid slice"
-                                    fill="none"
-                                    className="w-full h-full"
-                                  >
-                                    <rect x="0" y="0" width="380" height="120" fill="#F3EFE6" />
-                                    <rect x="132" y="26" width="26" height="54" fill="#5A4D41" />
-                                    <rect x="176" y="26" width="26" height="54" fill="#5A4D41" />
-                                    <rect x="220" y="26" width="26" height="54" fill="#5A4D41" />
-                                    <rect x="0" y="92" width="380" height="28" fill="#D5CEC0" />
-                                  </svg>
-                                </div>
-                              ) : (
-                                <>
-                                  <div
-                                    className="h-14 w-full"
-                                    style={{ backgroundColor: currentBuilding.topBarColor }}
-                                  />
-                                  <div
-                                    className="h-11 w-full"
-                                    style={{ backgroundColor: currentBuilding.bottomBarColor }}
-                                  />
-                                </>
-                              )}
+                            <div className="w-full h-36 sm:h-44 md:h-52 lg:h-60 overflow-hidden bg-[#ECE6DA] border-b border-[#EFE5D1]">
+                              <img
+                                src={currentBuilding.image}
+                                alt={currentBuilding.title}
+                                className="w-full h-full object-cover object-center"
+                              />
                             </div>
 
                             <div className="p-4 md:p-6 lg:p-7 space-y-2.5 md:space-y-3.5 text-left">
@@ -3207,14 +3181,11 @@ export default function App() {
                               >
                                 {currentBuilding.title}
                               </h3>
-                              <div className="flex items-start justify-between gap-3">
-                                <div className="text-[11px] md:text-sm text-[#3E4541] leading-relaxed md:leading-7 space-y-0.5">
-                                  <div className="font-semibold text-[#18211C]">
-                                    {currentBuilding.summary}
-                                  </div>
-                                  <p>{currentBuilding.detail}</p>
+                              <div className="text-[11px] md:text-sm text-[#3E4541] leading-relaxed md:leading-7 space-y-0.5">
+                                <div className="font-semibold text-[#18211C]">
+                                  {currentBuilding.summary}
                                 </div>
-                                <span className="md:hidden w-16 h-6 rounded-lg bg-[#EFE4CE] shrink-0 mt-1" />
+                                <p>{currentBuilding.detail}</p>
                               </div>
 
                               <div className="pt-1 flex flex-wrap gap-2">
