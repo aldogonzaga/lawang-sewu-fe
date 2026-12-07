@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownCircle, Home, Landmark, Ticket } from 'lucide-react';
 import AdminApp from './AdminApp';
 import {
@@ -6,7 +6,6 @@ import {
   DesktopWebFooter,
   TicketHistoryModal,
 } from './components/VisitorVisuals';
-import { isTicketLocked } from './utils/ticketStatus';
 import { INITIAL_TICKETS, TICKET_OPTIONS } from './data/museumData';
 import AboutPage from './pages/AboutPage';
 import AuthPage from './pages/AuthPage';
@@ -19,10 +18,49 @@ import PaymentResultPage from './pages/PaymentResultPage';
 import WelcomePage from './pages/WelcomePage';
 import YourTicketPage from './pages/YourTicketPage';
 import { publicApi, tokenStorage, visitorApi } from './utils/api';
+import { isTicketLocked } from './utils/ticketStatus';
+
+const VISITOR_TABS = ['beranda', 'pesan', 'riwayat', 'tentang'];
+
+function getInitialRouteFromHash() {
+  if (typeof window === 'undefined') {
+    return { adminMode: false, view: 'welcome', activeTab: 'beranda' };
+  }
+  const h = window.location.hash;
+  if (h === '#admin' || h.startsWith('#admin/')) {
+    return { adminMode: true, view: 'login', activeTab: 'beranda' };
+  }
+  if (h === '#login') return { adminMode: false, view: 'login', activeTab: 'beranda' };
+  if (h === '#register') return { adminMode: false, view: 'register', activeTab: 'beranda' };
+  const tab = h.replace(/^#/, '');
+  if (VISITOR_TABS.includes(tab)) {
+    return { adminMode: false, view: 'welcome', activeTab: tab };
+  }
+  return { adminMode: false, view: 'welcome', activeTab: 'beranda' };
+}
+
+function getHashForNav(nav) {
+  if (nav.adminMode) return '#admin';
+  if (nav.view === 'welcome') return '#welcome';
+  if (nav.view === 'login') return '#login';
+  if (nav.view === 'register') return '#register';
+  if (nav.showDownloadedScreen) return '#tiket-diunduh';
+  if (nav.showYourTicketScreen) return '#tiket-saya';
+  if (nav.showHistoryModal && nav.selectedTicketDetail) return '#riwayat-detail';
+  if (nav.showHistoryModal) return '#riwayat-modal';
+  if (nav.activeTab === 'pesan') {
+    if (nav.paymentResult) return '#hasil-pembayaran';
+    if (nav.showPaymentScreen) return '#metode-pembayaran';
+    return '#pesan';
+  }
+  return `#${nav.activeTab || 'beranda'}`;
+}
 
 export default function App() {
+  const initialRoute = useMemo(() => getInitialRouteFromHash(), []);
+
   // Status autentikasi & navigasi halaman
-  const [view, setView] = useState('welcome'); // 'welcome' | 'login' | 'register' | 'dashboard'
+  const [view, setView] = useState(initialRoute.view); // 'welcome' | 'login' | 'register' | 'dashboard'
   const [, setActiveUser] = useState({
     name: 'Pengunjung Lawang Sewu',
     email: 'pengunjung@lawangsewu.id',
@@ -46,10 +84,8 @@ export default function App() {
   const [forgotMessage, setForgotMessage] = useState('');
 
   // Mode admin & tab utama dashboard
-  const [adminMode, setAdminMode] = useState(
-    () => typeof window !== 'undefined' && window.location.hash === '#admin'
-  );
-  const [activeTab, setActiveTab] = useState('beranda'); // 'beranda' | 'pesan' | 'riwayat' | 'tentang'
+  const [adminMode, setAdminMode] = useState(initialRoute.adminMode);
+  const [activeTab, setActiveTab] = useState(initialRoute.activeTab);
   const [aboutBuildingKey, setAboutBuildingKey] = useState('gedungA');
   const [showMaintenanceBanner, setShowMaintenanceBanner] = useState(true);
   const [showDescriptionAccordion, setShowDescriptionAccordion] = useState(true);
@@ -82,6 +118,150 @@ export default function App() {
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [historyPage, setHistoryPage] = useState(1);
   const [selectedTicketDetail, setSelectedTicketDetail] = useState(null);
+
+  const navSnapshotRef = useRef({
+    app: 'lawang-sewu-visitor',
+    adminMode: initialRoute.adminMode,
+    view: initialRoute.view,
+    activeTab: initialRoute.activeTab,
+    showPaymentScreen: false,
+    paymentResult: null,
+    showYourTicketScreen: false,
+    showDownloadedScreen: false,
+    showHistoryModal: false,
+    selectedTicketDetail: null,
+    activeTicketDisplay: INITIAL_TICKETS[0],
+    yourTicketVariant: 'reguler',
+    yourTicketLocked: false,
+  });
+
+  const applyNavSnapshot = useCallback((snapshot) => {
+    navSnapshotRef.current = snapshot;
+    setAdminMode(Boolean(snapshot.adminMode));
+    setView(snapshot.view || 'welcome');
+    setActiveTab(snapshot.activeTab || 'beranda');
+    setShowPaymentScreen(Boolean(snapshot.showPaymentScreen));
+    setPaymentResult(snapshot.paymentResult ?? null);
+    setShowYourTicketScreen(Boolean(snapshot.showYourTicketScreen));
+    setShowDownloadedScreen(Boolean(snapshot.showDownloadedScreen));
+    setShowHistoryModal(Boolean(snapshot.showHistoryModal));
+    setSelectedTicketDetail(snapshot.selectedTicketDetail ?? null);
+    if (snapshot.activeTicketDisplay) setActiveTicketDisplay(snapshot.activeTicketDisplay);
+    if (snapshot.yourTicketVariant) setYourTicketVariant(snapshot.yourTicketVariant);
+    if (typeof snapshot.yourTicketLocked === 'boolean') {
+      setYourTicketLocked(snapshot.yourTicketLocked);
+    }
+  }, []);
+
+  const commitNavigation = useCallback(
+    (overrides, { replace = false } = {}) => {
+      const prev = navSnapshotRef.current;
+      const next = {
+        ...prev,
+        ...overrides,
+        app: 'lawang-sewu-visitor',
+      };
+      const nextHash = getHashForNav(next);
+      const prevHash = getHashForNav(prev);
+      applyNavSnapshot(next);
+
+      if (typeof window !== 'undefined') {
+        if (replace) {
+          window.history.replaceState(next, '', nextHash);
+        } else if (nextHash !== prevHash) {
+          window.history.pushState(next, '', nextHash);
+        } else {
+          window.history.replaceState(next, '', nextHash);
+        }
+      }
+    },
+    [applyNavSnapshot]
+  );
+
+  // Sinkronisasi tombol Back / Forward browser
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+
+    if (!window.history.state) {
+      const initialHash = window.location.hash.startsWith('#admin/')
+        ? window.location.hash
+        : getHashForNav(navSnapshotRef.current);
+      window.history.replaceState(navSnapshotRef.current, '', initialHash);
+    }
+
+    const handlePopState = (ev) => {
+      const state = ev.state;
+      const isLoggedIn = Boolean(tokenStorage.getVisitor());
+
+      if (state?.app === 'lawang-sewu-admin') {
+        setAdminMode(true);
+        return;
+      }
+
+      if (state?.app === 'lawang-sewu-visitor') {
+        if (isLoggedIn && state.view !== 'dashboard' && !state.adminMode) {
+          const safeHome = {
+            ...navSnapshotRef.current,
+            adminMode: false,
+            view: 'dashboard',
+            activeTab: 'beranda',
+            showPaymentScreen: false,
+            paymentResult: null,
+            showYourTicketScreen: false,
+            showDownloadedScreen: false,
+            showHistoryModal: false,
+            selectedTicketDetail: null,
+          };
+          applyNavSnapshot(safeHome);
+          window.history.replaceState(safeHome, '', '#beranda');
+          return;
+        }
+        if (!isLoggedIn && state.view === 'dashboard' && !state.adminMode) {
+          const safeWelcome = {
+            ...state,
+            adminMode: false,
+            view: 'welcome',
+          };
+          applyNavSnapshot(safeWelcome);
+          window.history.replaceState(safeWelcome, '', '#welcome');
+          return;
+        }
+        applyNavSnapshot(state);
+        return;
+      }
+
+      const h = window.location.hash;
+      if (h === '#admin' || h.startsWith('#admin/')) {
+        setAdminMode(true);
+        return;
+      }
+      if (isLoggedIn) {
+        const tab = h.replace(/^#/, '');
+        applyNavSnapshot({
+          ...navSnapshotRef.current,
+          adminMode: false,
+          view: 'dashboard',
+          activeTab: VISITOR_TABS.includes(tab) ? tab : 'beranda',
+          showPaymentScreen: false,
+          paymentResult: null,
+          showYourTicketScreen: false,
+          showDownloadedScreen: false,
+          showHistoryModal: false,
+          selectedTicketDetail: null,
+        });
+      } else {
+        const fallbackView = h === '#login' ? 'login' : h === '#register' ? 'register' : 'welcome';
+        applyNavSnapshot({
+          ...navSnapshotRef.current,
+          adminMode: false,
+          view: fallbackView,
+        });
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [applyNavSnapshot]);
 
   const selectedTicketOption = useMemo(
     () =>
@@ -166,7 +346,26 @@ export default function App() {
         if (cancelled) return;
         if (meRes?.user) {
           setActiveUser(meRes.user);
-          setView('dashboard');
+          if (!navSnapshotRef.current.adminMode) {
+            const tabFromHash =
+              typeof window !== 'undefined' ? window.location.hash.replace(/^#/, '') : '';
+            const nextTab = VISITOR_TABS.includes(tabFromHash) ? tabFromHash : 'beranda';
+            commitNavigation(
+              {
+                view: 'dashboard',
+                activeTab: nextTab,
+                showPaymentScreen: false,
+                paymentResult: null,
+                showYourTicketScreen: false,
+                showDownloadedScreen: false,
+                showHistoryModal: false,
+                selectedTicketDetail: null,
+              },
+              { replace: true }
+            );
+          } else {
+            setView('dashboard');
+          }
           await loadVisitorBookings(token);
         }
       } catch {
@@ -178,7 +377,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [loadVisitorBookings]);
+  }, [loadVisitorBookings, commitNavigation]);
 
   const showToast = (message) => {
     setSuccessToast(message);
@@ -187,14 +386,20 @@ export default function App() {
     }, 3000);
   };
 
-  const resetBookingFlow = (targetTab = 'beranda') => {
-    setShowPaymentScreen(false);
-    setPaymentResult(null);
-    setShowYourTicketScreen(false);
-    setShowDownloadedScreen(false);
-    setSelectedTicketDetail(null);
-    setShowHistoryModal(false);
-    setActiveTab(targetTab);
+  const resetBookingFlow = (targetTab = 'beranda', { replace = false } = {}) => {
+    commitNavigation(
+      {
+        view: 'dashboard',
+        activeTab: targetTab,
+        showPaymentScreen: false,
+        paymentResult: null,
+        showYourTicketScreen: false,
+        showDownloadedScreen: false,
+        showHistoryModal: false,
+        selectedTicketDetail: null,
+      },
+      { replace }
+    );
     if (targetTab === 'riwayat') {
       loadVisitorBookings();
     } else if (targetTab === 'beranda' || targetTab === 'pesan') {
@@ -218,8 +423,7 @@ export default function App() {
       tokenStorage.setVisitor(res.token, loginData.remember);
       setActiveUser(res.user);
       await Promise.all([loadVisitorBookings(res.token), loadPublicCatalog()]);
-      resetBookingFlow('beranda');
-      setView('dashboard');
+      resetBookingFlow('beranda', { replace: true });
       showToast('Selamat datang kembali di Museum Lawang Sewu!');
     } catch (err) {
       setErrorMessage(err.message || 'Gagal masuk ke akun.');
@@ -263,8 +467,7 @@ export default function App() {
       setActiveUser(res.user);
       setTickets([]);
       await loadPublicCatalog();
-      resetBookingFlow('beranda');
-      setView('dashboard');
+      resetBookingFlow('beranda', { replace: true });
       showToast(`Akun ${res.user.name} berhasil dibuat!`);
     } catch (err) {
       setErrorMessage(err.message || 'Pendaftaran akun gagal.');
@@ -292,17 +495,20 @@ export default function App() {
   // ==========================================================================
   const handleProceedToPaymentScreen = (e) => {
     e.preventDefault();
-    setPaymentResult(null);
-    setShowYourTicketScreen(false);
-    setShowDownloadedScreen(false);
-    setShowPaymentScreen(true);
+    commitNavigation({
+      activeTab: 'pesan',
+      paymentResult: null,
+      showYourTicketScreen: false,
+      showDownloadedScreen: false,
+      showPaymentScreen: true,
+    });
   };
 
   const handleExecutePayment = async () => {
     const token = tokenStorage.getVisitor();
     if (!token) {
       setErrorMessage('Sesi Anda telah berakhir. Silakan masuk kembali.');
-      setView('login');
+      commitNavigation({ view: 'login' }, { replace: true });
       return;
     }
     setIsSubmittingBooking(true);
@@ -316,13 +522,16 @@ export default function App() {
       });
       const createdTicket = res.booking;
       setTickets((prev) => [createdTicket, ...prev]);
-      setActiveTicketDisplay(createdTicket);
-      setYourTicketVariant(createdTicket.variant || bookingForm.ticketType);
-      setYourTicketLocked(Boolean(createdTicket.locked));
-      setShowPaymentScreen(false);
-      setPaymentResult({
-        status: simulatePaymentOutcome,
-        ticket: createdTicket,
+      commitNavigation({
+        activeTab: 'pesan',
+        activeTicketDisplay: createdTicket,
+        yourTicketVariant: createdTicket.variant || bookingForm.ticketType,
+        yourTicketLocked: Boolean(createdTicket.locked),
+        showPaymentScreen: false,
+        paymentResult: {
+          status: simulatePaymentOutcome,
+          ticket: createdTicket,
+        },
       });
     } catch (err) {
       showToast(err.message || 'Gagal memproses pemesanan tiket.');
@@ -338,13 +547,15 @@ export default function App() {
     const isLocked =
       typeof forceLocked === 'boolean' ? forceLocked : isTicketLocked(targetTicket);
 
-    setActiveTicketDisplay(targetTicket);
-    setYourTicketVariant(variantKey);
-    setYourTicketLocked(isLocked);
-    setShowHistoryModal(false);
-    setSelectedTicketDetail(null);
-    setShowDownloadedScreen(false);
-    setShowYourTicketScreen(true);
+    commitNavigation({
+      activeTicketDisplay: targetTicket,
+      yourTicketVariant: variantKey,
+      yourTicketLocked: isLocked,
+      showHistoryModal: false,
+      selectedTicketDetail: null,
+      showDownloadedScreen: false,
+      showYourTicketScreen: true,
+    });
   };
 
   const handleDownloadTicket = (targetTicket = null) => {
@@ -386,11 +597,13 @@ export default function App() {
       // Tetap tampilkan layar unduhan jika lingkungan sandbox memblokir unduhan file
     }
 
-    setActiveTicketDisplay(item);
-    setShowYourTicketScreen(false);
-    setShowHistoryModal(false);
-    setSelectedTicketDetail(null);
-    setShowDownloadedScreen(true);
+    commitNavigation({
+      activeTicketDisplay: item,
+      showYourTicketScreen: false,
+      showHistoryModal: false,
+      selectedTicketDetail: null,
+      showDownloadedScreen: true,
+    });
   };
 
   const handleLogout = async () => {
@@ -404,20 +617,33 @@ export default function App() {
     }
     tokenStorage.clearVisitor();
     setTickets([]);
-    setShowHistoryModal(false);
-    setSelectedTicketDetail(null);
-    resetBookingFlow('beranda');
-    setView('welcome');
+    commitNavigation(
+      {
+        view: 'welcome',
+        activeTab: 'beranda',
+        showPaymentScreen: false,
+        paymentResult: null,
+        showYourTicketScreen: false,
+        showDownloadedScreen: false,
+        showHistoryModal: false,
+        selectedTicketDetail: null,
+      },
+      { replace: true }
+    );
   };
 
   if (adminMode) {
     return (
       <AdminApp
         onExit={() => {
-          if (typeof window !== 'undefined' && window.location.hash === '#admin') {
-            window.history.replaceState(null, '', window.location.pathname + window.location.search);
-          }
-          setAdminMode(false);
+          const hasVisitorSession = Boolean(tokenStorage.getVisitor());
+          commitNavigation(
+            {
+              adminMode: false,
+              view: hasVisitorSession ? 'dashboard' : 'login',
+            },
+            { replace: true }
+          );
         }}
       />
     );
@@ -428,11 +654,11 @@ export default function App() {
       <WelcomePage
         onLogin={() => {
           setErrorMessage('');
-          setView('login');
+          commitNavigation({ view: 'login' });
         }}
         onRegister={() => {
           setErrorMessage('');
-          setView('register');
+          commitNavigation({ view: 'register' });
         }}
       />
     );
@@ -442,9 +668,9 @@ export default function App() {
     return (
       <AuthPage
         mode={view}
-        onSwitchMode={(nextMode) => setView(nextMode)}
-        onBackToWelcome={() => setView('welcome')}
-        onOpenAdmin={() => setAdminMode(true)}
+        onSwitchMode={(nextMode) => commitNavigation({ view: nextMode })}
+        onBackToWelcome={() => commitNavigation({ view: 'welcome' })}
+        onOpenAdmin={() => commitNavigation({ adminMode: true })}
         loginData={loginData}
         setLoginData={setLoginData}
         registerData={registerData}
@@ -505,7 +731,7 @@ export default function App() {
               yourTicketVariant={yourTicketVariant}
               yourTicketLocked={yourTicketLocked}
               currentVariantMeta={currentVariantMeta}
-              onBack={() => setShowYourTicketScreen(false)}
+              onBack={() => commitNavigation({ showYourTicketScreen: false })}
               onDownload={handleDownloadTicket}
             />
           )}
@@ -516,17 +742,21 @@ export default function App() {
               showMaintenanceBanner={showMaintenanceBanner}
               onDismissBanner={() => setShowMaintenanceBanner(false)}
               ticketOptions={ticketOptions}
-              onOpenAbout={() => setActiveTab('tentang')}
-              onStartBooking={() => {
-                setPaymentResult(null);
-                setShowPaymentScreen(false);
-                setActiveTab('pesan');
-              }}
+              onOpenAbout={() => commitNavigation({ activeTab: 'tentang' })}
+              onStartBooking={() =>
+                commitNavigation({
+                  activeTab: 'pesan',
+                  paymentResult: null,
+                  showPaymentScreen: false,
+                })
+              }
               onSelectTicketOption={(ticketId) => {
                 setBookingForm((prev) => ({ ...prev, ticketType: ticketId }));
-                setPaymentResult(null);
-                setShowPaymentScreen(false);
-                setActiveTab('pesan');
+                commitNavigation({
+                  activeTab: 'pesan',
+                  paymentResult: null,
+                  showPaymentScreen: false,
+                });
               }}
             />
           )}
@@ -540,10 +770,13 @@ export default function App() {
                 paymentResult={paymentResult}
                 onDownloadTicket={handleDownloadTicket}
                 onOpenTicketDetail={(ticket) => openYourTicketView(ticket, false)}
-                onRetryPayment={() => {
-                  setPaymentResult(null);
-                  setShowPaymentScreen(true);
-                }}
+                onRetryPayment={() =>
+                  commitNavigation({
+                    activeTab: 'pesan',
+                    paymentResult: null,
+                    showPaymentScreen: true,
+                  })
+                }
                 onBackHome={() => resetBookingFlow('beranda')}
               />
             )}
@@ -562,7 +795,7 @@ export default function App() {
                 simulatePaymentOutcome={simulatePaymentOutcome}
                 setSimulatePaymentOutcome={setSimulatePaymentOutcome}
                 isSubmittingBooking={isSubmittingBooking}
-                onBack={() => setShowPaymentScreen(false)}
+                onBack={() => commitNavigation({ showPaymentScreen: false })}
                 onPay={handleExecutePayment}
               />
             )}
@@ -580,7 +813,7 @@ export default function App() {
                 totalPrice={totalPrice}
                 showDescriptionAccordion={showDescriptionAccordion}
                 setShowDescriptionAccordion={setShowDescriptionAccordion}
-                onOpenPaymentScreen={() => setShowPaymentScreen(true)}
+                onOpenPaymentScreen={() => commitNavigation({ showPaymentScreen: true })}
                 onSubmitToPayment={handleProceedToPaymentScreen}
               />
             )}
@@ -623,8 +856,10 @@ export default function App() {
             type="button"
             onClick={() => {
               setHistoryPage(1);
-              setSelectedTicketDetail(null);
-              setShowHistoryModal(true);
+              commitNavigation({
+                showHistoryModal: true,
+                selectedTicketDetail: null,
+              });
               loadVisitorBookings();
             }}
             aria-label="Riwayat Tiket"
@@ -676,20 +911,19 @@ export default function App() {
 
         <TicketHistoryModal
           open={showHistoryModal}
-          onClose={() => {
-            setShowHistoryModal(false);
-            setSelectedTicketDetail(null);
-          }}
+          onClose={() =>
+            commitNavigation({
+              showHistoryModal: false,
+              selectedTicketDetail: null,
+            })
+          }
           selectedTicketDetail={selectedTicketDetail}
-          onSelectTicketDetail={setSelectedTicketDetail}
+          onSelectTicketDetail={(ticket) => commitNavigation({ selectedTicketDetail: ticket })}
           paginatedTickets={paginatedTickets}
           historyPage={historyPage}
           totalPages={totalPages}
           onPageChange={setHistoryPage}
-          onOrderTicket={() => {
-            setShowHistoryModal(false);
-            resetBookingFlow('pesan');
-          }}
+          onOrderTicket={() => resetBookingFlow('pesan')}
           onOpenYourTicketView={(ticket) => openYourTicketView(ticket)}
         />
       </div>

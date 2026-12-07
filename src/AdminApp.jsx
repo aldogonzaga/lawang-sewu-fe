@@ -1574,10 +1574,22 @@ function InfoPage({ infos, setInfos, token }) {
 }
 
 /* ================================ ROOT ================================ */
+const ADMIN_PAGES = ['dashboard', 'tiket', 'pemesanan', 'scan', 'informasi'];
+
+function getInitialAdminPage() {
+  if (typeof window === 'undefined') return 'dashboard';
+  const h = window.location.hash;
+  if (h.startsWith('#admin/')) {
+    const candidate = h.slice('#admin/'.length);
+    if (ADMIN_PAGES.includes(candidate)) return candidate;
+  }
+  return 'dashboard';
+}
+
 export default function AdminApp({ onExit }) {
   const [token, setToken] = useState(() => tokenStorage.getAdmin());
   const [loggedIn, setLoggedIn] = useState(false);
-  const [page, setPage] = useState('dashboard');
+  const [page, setPage] = useState(getInitialAdminPage);
   const [tickets, setTickets] = useState(TICKETS_INIT);
   const [bookings, setBookings] = useState(BOOKINGS_INIT);
   const [infos, setInfos] = useState(INFOS_INIT);
@@ -1611,6 +1623,11 @@ export default function AdminApp({ onExit }) {
         if (me?.user?.role === 'admin') {
           setToken(stored);
           setLoggedIn(true);
+          if (typeof window !== 'undefined') {
+            const initialPage = getInitialAdminPage();
+            const hash = initialPage === 'dashboard' ? '#admin' : `#admin/${initialPage}`;
+            window.history.replaceState({ app: 'lawang-sewu-admin', page: initialPage }, '', hash);
+          }
           await loadAdminData(stored);
         } else {
           tokenStorage.clearAdmin();
@@ -1628,13 +1645,40 @@ export default function AdminApp({ onExit }) {
     };
   }, [loadAdminData]);
 
+  useEffect(() => {
+    if (!loggedIn) return undefined;
+    const onPopState = (ev) => {
+      if (ev.state?.app === 'lawang-sewu-admin' && ADMIN_PAGES.includes(ev.state.page)) {
+        setPage(ev.state.page);
+        if (token) {
+          loadAdminData(token);
+          setRefreshTick((t) => t + 1);
+        }
+      } else if (ev.state?.app === 'lawang-sewu-visitor') {
+        return;
+      } else if (typeof window !== 'undefined' && window.location.hash.startsWith('#admin')) {
+        setPage(getInitialAdminPage());
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [loggedIn, token, loadAdminData]);
+
   const handleLogin = async (newToken) => {
     setToken(newToken);
     setLoggedIn(true);
+    setPage('dashboard');
+    if (typeof window !== 'undefined') {
+      window.history.replaceState({ app: 'lawang-sewu-admin', page: 'dashboard' }, '', '#admin');
+    }
     await loadAdminData(newToken);
   };
 
   const handleNavigate = (nextPage) => {
+    if (nextPage !== page && typeof window !== 'undefined') {
+      const hash = nextPage === 'dashboard' ? '#admin' : `#admin/${nextPage}`;
+      window.history.pushState({ app: 'lawang-sewu-admin', page: nextPage }, '', hash);
+    }
     setPage(nextPage);
     if (token) {
       loadAdminData(token);
@@ -1658,6 +1702,9 @@ export default function AdminApp({ onExit }) {
     setToken('');
     setLoggedIn(false);
     setPage('dashboard');
+    if (typeof window !== 'undefined') {
+      window.history.replaceState({ app: 'lawang-sewu-admin', page: 'dashboard' }, '', '#admin');
+    }
   };
 
   return (
