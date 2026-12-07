@@ -243,26 +243,28 @@ function Pagination({ page, perPage, total, onPage }) {
 
 function PageHeader({ crumbs, icon: Icon, title, subtitle, action }) {
   return (
-    <div className="bg-white px-5 lg:px-8 pt-4 pb-5">
-      <div className="text-[11px] text-[#6C736F] flex items-center gap-1.5">
-        {crumbs.map((c, i) => (
-          <React.Fragment key={c}>
-            {i > 0 && <span>&gt;</span>}
-            <span className={i === crumbs.length - 1 ? 'text-[#18211C]' : ''}>{c}</span>
-          </React.Fragment>
-        ))}
-      </div>
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            {Icon && <Icon className="w-7 h-7 text-[#1B3B2B]" />}
-            <h1 className="text-2xl lg:text-[28px] font-bold text-[#1B3B2B] leading-tight" style={SERIF}>
-              {title}
-            </h1>
-          </div>
-          {subtitle && <p className="mt-1 text-sm text-[#3F3A2E]">{subtitle}</p>}
+    <div className="bg-white px-5 md:px-6 lg:px-8 pt-4 pb-5 border-b border-[#F4EEDD]">
+      <div className="max-w-7xl mx-auto w-full">
+        <div className="text-[11px] text-[#6C736F] flex items-center gap-1.5">
+          {crumbs.map((c, i) => (
+            <React.Fragment key={c}>
+              {i > 0 && <span>&gt;</span>}
+              <span className={i === crumbs.length - 1 ? 'text-[#18211C]' : ''}>{c}</span>
+            </React.Fragment>
+          ))}
         </div>
-        {action}
+        <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-3">
+              {Icon && <Icon className="w-7 h-7 text-[#1B3B2B]" />}
+              <h1 className="text-2xl lg:text-[28px] font-bold text-[#1B3B2B] leading-tight" style={SERIF}>
+                {title}
+              </h1>
+            </div>
+            {subtitle && <p className="mt-1 text-sm text-[#3F3A2E]">{subtitle}</p>}
+          </div>
+          {action}
+        </div>
       </div>
     </div>
   );
@@ -307,28 +309,28 @@ function AdminLogin({ onLogin, onBack }) {
 
   return (
     <div className="min-h-screen w-full bg-[#F6EFE0] text-[#18211C] relative overflow-x-hidden">
-      <div className="w-full min-h-screen grid grid-cols-1 lg:grid-cols-12 items-stretch">
+      <div className="w-full min-h-screen grid grid-cols-1 md:grid-cols-12 items-stretch">
         <div
-          className="relative hidden lg:flex flex-col items-center bg-[#F8F0E7] overflow-hidden lg:col-span-4 lg:h-screen lg:min-h-[650px] lg:sticky lg:top-0"
+          className="relative hidden md:flex flex-col items-center bg-[#F8F0E7] overflow-hidden md:col-span-5 xl:col-span-4 md:h-screen md:min-h-[600px] md:sticky md:top-0"
           role="img"
           aria-label="Ilustrasi Museum Lawang Sewu"
         >
           <img src={loginHeroBackground} alt="" className="absolute inset-0 w-full h-full object-cover object-center" />
-          <div className="absolute inset-x-0 top-0 z-10 flex justify-center pt-8">
+          <div className="absolute inset-x-0 top-0 z-10 flex justify-center pt-6 md:pt-8">
             <img
               src={museumLogo}
               alt="Museum Lawang Sewu — Ticket Reservation"
-              className="w-[58%] max-w-[280px] h-auto object-contain drop-shadow-sm"
+              className="w-[62%] max-w-[260px] h-auto object-contain drop-shadow-sm"
             />
           </div>
         </div>
 
-        <div className="lg:col-span-8 flex flex-col justify-between bg-[#FFF5DC] relative overflow-hidden min-h-screen">
-          <div className="flex justify-end px-6 lg:px-8 pt-5 z-20">
+        <div className="md:col-span-7 xl:col-span-8 flex flex-col justify-between bg-[#FFF5DC] relative overflow-hidden min-h-screen">
+          <div className="flex justify-end px-6 md:px-8 pt-5 md:pt-6 z-20">
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#18211C] hover:text-[#1B3B2B] cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#18211C] hover:text-[#1B3B2B] px-3 py-1.5 rounded-lg hover:bg-[#EFE4CE]/60 cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               <span>Situs pengunjung</span>
@@ -337,13 +339,13 @@ function AdminLogin({ onLogin, onBack }) {
 
           <TopRightCloudOrnament className="absolute -top-2 -right-4 z-10" />
 
-          <div className="flex-1 flex flex-col items-center lg:items-start justify-center px-6 lg:pl-[12%] lg:pr-10 py-10 relative z-20">
-            <div className="w-full max-w-[360px] lg:max-w-[540px]">
-              <div className="text-center lg:text-left mb-6 lg:mb-8">
-                <h1 className="text-[32px] sm:text-[36px] lg:text-[44px] font-bold text-[#1B3B2B] leading-tight" style={SERIF}>
+          <div className="flex-1 flex flex-col items-center justify-center px-6 md:px-10 lg:px-16 py-8 md:py-10 relative z-20">
+            <div className="w-full max-w-[360px] md:max-w-[460px] lg:max-w-[500px]">
+              <div className="text-center md:text-left mb-6 md:mb-8">
+                <h1 className="text-[32px] sm:text-[36px] md:text-[38px] lg:text-[44px] font-bold text-[#1B3B2B] leading-tight" style={SERIF}>
                   Login admin
                 </h1>
-                <p className="mt-1.5 text-[12.5px] lg:text-sm text-[#4B524E] leading-relaxed">
+                <p className="mt-1.5 text-[12.5px] md:text-sm text-[#4B524E] leading-relaxed">
                   Masuk ke akun Anda untuk melanjutkan pengelolaan tiket.
                 </p>
               </div>
@@ -437,7 +439,7 @@ function AdminLogin({ onLogin, onBack }) {
             </div>
           </div>
 
-          <LoginCloudCornerWeb className="hidden lg:block w-[46%] max-w-[520px] ml-auto h-auto z-10 align-bottom" />
+          <LoginCloudCornerWeb className="hidden md:block pointer-events-none w-[48%] lg:w-[44%] max-w-[460px] ml-auto h-auto z-10 align-bottom" />
         </div>
       </div>
     </div>
@@ -482,7 +484,7 @@ function AdminShell({ page, onNavigate, onLogout, children }) {
                   key={id}
                   type="button"
                   onClick={() => go(id)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13px] font-medium text-left transition-colors cursor-pointer ${
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] font-medium text-left transition-colors cursor-pointer ${
                     active ? 'bg-white/12 text-white font-semibold' : 'text-[#D9D2BC] hover:bg-white/6'
                   }`}
                 >
@@ -497,7 +499,7 @@ function AdminShell({ page, onNavigate, onLogout, children }) {
             <button
               type="button"
               onClick={onLogout}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13px] text-[#D9D2BC] hover:bg-white/6 cursor-pointer"
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] text-[#D9D2BC] hover:bg-white/6 cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               <span>Keluar</span>
@@ -507,22 +509,27 @@ function AdminShell({ page, onNavigate, onLogout, children }) {
       </aside>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-20 h-16 px-4 lg:px-6 flex items-center justify-between bg-[#FFF3D6] border-b border-[#EFE2BF] shadow-[0_2px_6px_rgba(60,45,20,0.08)]">
-          <button
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            aria-label="Buka atau tutup menu"
-            className="p-2 rounded-lg hover:bg-[#F3E4BC] text-[#18211C] cursor-pointer"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
+        <header className="sticky top-0 z-20 h-16 px-4 md:px-6 flex items-center justify-between gap-3 bg-[#FFF3D6] border-b border-[#EFE2BF] shadow-[0_2px_6px_rgba(60,45,20,0.08)]">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              aria-label="Buka atau tutup menu"
+              className="w-10 h-10 rounded-xl hover:bg-[#F3E4BC] text-[#18211C] flex items-center justify-center cursor-pointer"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <span className="lg:hidden text-sm font-bold text-[#1B3B2B]" style={SERIF}>
+              {NAV_ITEMS.find((item) => item.id === page)?.label || 'Admin Panel'}
+            </span>
+          </div>
 
           <div className="relative">
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
               aria-label="Menu akun"
-              className="w-9 h-9 rounded-full bg-[#1B3B2B] text-[#FAF4E8] text-sm font-bold flex items-center justify-center cursor-pointer ring-2 ring-white shadow"
+              className="w-10 h-10 rounded-full bg-[#1B3B2B] text-[#FAF4E8] text-sm font-bold flex items-center justify-center cursor-pointer ring-2 ring-white shadow"
             >
               A
             </button>
@@ -633,15 +640,15 @@ function DonutChart({ segments }) {
 
 function StatCard({ icon: Icon, label, value, delta }) {
   return (
-    <div className="rounded-2xl bg-white shadow-sm border border-[#EFE6CF] px-5 py-4 flex items-center gap-4">
-      <div className="w-11 h-11 rounded-xl bg-[#E8F0EA] text-[#1B3B2B] flex items-center justify-center shrink-0">
+    <div className="rounded-2xl bg-white shadow-sm border border-[#EFE6CF] px-4 py-3.5 lg:px-5 lg:py-4 flex items-center gap-3 lg:gap-4">
+      <div className="w-10 h-10 lg:w-11 lg:h-11 rounded-xl bg-[#E8F0EA] text-[#1B3B2B] flex items-center justify-center shrink-0">
         <Icon className="w-5 h-5" />
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-[11px] text-[#5A625D]">{label}</div>
-        <div className="text-2xl font-extrabold text-[#18211C] leading-tight">{value}</div>
+        <div className="text-[11px] text-[#5A625D] truncate">{label}</div>
+        <div className="text-xl lg:text-2xl font-extrabold text-[#18211C] leading-tight">{value}</div>
       </div>
-      {delta && <div className="text-[11px] font-semibold text-[#2E8B57]">↑ {delta}</div>}
+      {delta && <div className="text-[11px] font-semibold text-[#2E8B57] shrink-0">↑ {delta}</div>}
     </div>
   );
 }
@@ -662,67 +669,69 @@ function DashboardPage({ onNavigate }) {
         title="Selamat Datang, Admin!"
         subtitle="Kelola tiket dan pantau aktivitas pengunjung Museum Lawang Sewu."
       />
-      <div className="flex-1 bg-[#F5EDD9] px-5 lg:px-8 py-6 space-y-5">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <StatCard icon={Ticket} label="Total Pemesanan" value="1.248" delta="+12%" />
-          <StatCard icon={Users} label="Pengunjung Hari Ini" value="324" delta="+12%" />
-          <StatCard icon={CheckCircle2} label="Tiket Terjual" value="98%" delta="+12%" />
-        </div>
+      <div className="flex-1 bg-[#F5EDD9] px-5 md:px-6 lg:px-8 py-6">
+        <div className="max-w-7xl mx-auto w-full space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 lg:gap-4">
+            <StatCard icon={Ticket} label="Total Pemesanan" value="1.248" delta="+12%" />
+            <StatCard icon={Users} label="Pengunjung Hari Ini" value="324" delta="+12%" />
+            <StatCard icon={CheckCircle2} label="Tiket Terjual" value="98%" delta="+12%" />
+          </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 rounded-2xl bg-white shadow-sm border border-[#EFE6CF] p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-bold text-[#18211C]">Tren Pengunjung</h2>
-              <div className="relative">
-                <select
-                  value={range}
-                  onChange={(e) => setRange(e.target.value)}
-                  className="appearance-none h-8 pl-3 pr-8 rounded-lg border border-[#DED4C2] bg-white text-xs text-[#18211C] focus:outline-none cursor-pointer"
-                >
-                  <option value="7">7 Hari Terakhir</option>
-                  <option value="30">30 Hari Terakhir</option>
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#5A625D]" />
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-5">
+            <div className="md:col-span-7 lg:col-span-8 rounded-2xl bg-white shadow-sm border border-[#EFE6CF] p-5">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-sm font-bold text-[#18211C]">Tren Pengunjung</h2>
+                <div className="relative">
+                  <select
+                    value={range}
+                    onChange={(e) => setRange(e.target.value)}
+                    className="appearance-none h-8 pl-3 pr-8 rounded-lg border border-[#DED4C2] bg-white text-xs text-[#18211C] focus:outline-none cursor-pointer"
+                  >
+                    <option value="7">7 Hari Terakhir</option>
+                    <option value="30">30 Hari Terakhir</option>
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#5A625D]" />
+                </div>
               </div>
+              <AreaChart labels={series.labels} values={series.values} />
             </div>
-            <AreaChart labels={series.labels} values={series.values} />
+
+            <div className="md:col-span-5 lg:col-span-4 rounded-2xl bg-white shadow-sm border border-[#EFE6CF] p-5 flex flex-col justify-between">
+              <h2 className="text-sm font-bold text-[#18211C] mb-3">Status Pemesanan</h2>
+              <div className="flex justify-center">
+                <DonutChart segments={segments} />
+              </div>
+              <ul className="mt-4 space-y-2 text-xs">
+                {segments.map((s) => (
+                  <li key={s.label} className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-2 text-[#4B524E]">
+                      <span className="w-2 h-2 rounded-full" style={{ background: s.color }} />
+                      {s.label}
+                    </span>
+                    <span className="font-bold text-[#18211C]">{s.value}%</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
-          <div className="rounded-2xl bg-white shadow-sm border border-[#EFE6CF] p-5">
-            <h2 className="text-sm font-bold text-[#18211C] mb-3">Status Pemesanan</h2>
-            <div className="flex justify-center">
-              <DonutChart segments={segments} />
+          <div className="rounded-2xl bg-[#EDE3CC] border border-[#E2D5B5] px-4 py-3.5 flex items-center gap-4">
+            <img src={heroImage} alt="Museum Lawang Sewu" className="w-12 h-12 rounded-lg object-cover shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div className="text-sm font-bold text-[#18211C]" style={SERIF}>
+                Museum Lawang Sewu
+              </div>
+              <div className="text-[11px] text-[#5A625D]">Semarang, Jawa Tengah</div>
             </div>
-            <ul className="mt-4 space-y-2 text-xs">
-              {segments.map((s) => (
-                <li key={s.label} className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 text-[#4B524E]">
-                    <span className="w-2 h-2 rounded-full" style={{ background: s.color }} />
-                    {s.label}
-                  </span>
-                  <span className="font-bold text-[#18211C]">{s.value}%</span>
-                </li>
-              ))}
-            </ul>
+            <button
+              type="button"
+              onClick={() => onNavigate('tiket')}
+              className="h-9 px-4 rounded-lg border border-[#C9BEAA] bg-white hover:bg-[#FAF4E8] text-xs font-semibold text-[#18211C] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+            >
+              <span>Lihat Detail</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
-        </div>
-
-        <div className="rounded-2xl bg-[#EDE3CC] border border-[#E2D5B5] px-4 py-3 flex items-center gap-4">
-          <img src={heroImage} alt="Museum Lawang Sewu" className="w-12 h-12 rounded-lg object-cover shrink-0" />
-          <div className="flex-1 min-w-0">
-            <div className="text-sm font-bold text-[#18211C]" style={SERIF}>
-              Museum Lawang Sewu
-            </div>
-            <div className="text-[11px] text-[#5A625D]">Semarang, Jawa Tengah</div>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('tiket')}
-            className="h-9 px-4 rounded-lg border border-[#C9BEAA] bg-white text-xs font-semibold text-[#18211C] inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <span>Lihat Detail</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
         </div>
       </div>
     </>
@@ -774,23 +783,23 @@ function TicketsPage({ tickets, setTickets }) {
         subtitle="Atur jenis tiket, harga, dan ketersediaannya."
         action={<PrimaryButton onClick={openNew} icon={Plus}>Tambah Tiket</PrimaryButton>}
       />
-      <div className="flex-1 bg-white px-5 lg:px-8 pb-8">
-        <div className="rounded-2xl border border-[#EFE6CF] shadow-sm overflow-hidden bg-white">
+      <div className="flex-1 bg-white px-5 md:px-6 lg:px-8 py-6 pb-8">
+        <div className="max-w-7xl mx-auto w-full rounded-2xl border border-[#EFE6CF] shadow-sm overflow-hidden bg-white">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-sm">
+            <table className="w-full min-w-[560px] md:min-w-full text-sm">
               <thead>
                 <tr className="bg-[#F7F0DF] text-[10px] uppercase tracking-wider text-[#4B4636]">
-                  <th className="px-5 py-3.5 text-left font-bold">Gambar</th>
-                  <th className="px-5 py-3.5 text-left font-bold">Nama Tiket</th>
-                  <th className="px-5 py-3.5 text-left font-bold">Harga</th>
-                  <th className="px-5 py-3.5 text-left font-bold">Status</th>
-                  <th className="px-5 py-3.5 text-left font-bold">Aksi</th>
+                  <th className="px-3.5 lg:px-5 py-3.5 text-left font-bold">Gambar</th>
+                  <th className="px-3.5 lg:px-5 py-3.5 text-left font-bold">Nama Tiket</th>
+                  <th className="px-3.5 lg:px-5 py-3.5 text-left font-bold">Harga</th>
+                  <th className="px-3.5 lg:px-5 py-3.5 text-left font-bold">Status</th>
+                  <th className="px-3.5 lg:px-5 py-3.5 text-left font-bold">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {tickets.map((t) => (
                   <tr key={t.id} className="border-t border-[#F1EAD7]">
-                    <td className="px-5 py-3.5">
+                    <td className="px-3.5 lg:px-5 py-3.5">
                       <img
                         src={heroImage}
                         alt={t.name}
@@ -798,29 +807,29 @@ function TicketsPage({ tickets, setTickets }) {
                         style={{ objectPosition: t.pos }}
                       />
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-3.5 lg:px-5 py-3.5">
                       <div className="text-[13px] font-bold text-[#18211C]">{t.name}</div>
                       <div className="text-[11px] text-[#6C736F]">{t.desc}</div>
                     </td>
-                    <td className="px-5 py-3.5 text-[13px] font-semibold">{formatRupiah(t.price)}</td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-3.5 lg:px-5 py-3.5 text-[13px] font-semibold whitespace-nowrap">{formatRupiah(t.price)}</td>
+                    <td className="px-3.5 lg:px-5 py-3.5">
                       <button
                         type="button"
                         onClick={() => setTickets((prev) => prev.map((x) => (x.id === t.id ? { ...x, active: !x.active } : x)))}
                         title="Klik untuk mengubah status"
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
                           t.active ? 'bg-[#CDEBD6] text-[#1E6B3A]' : 'bg-[#E6E2D6] text-[#6C736F]'
                         }`}
                       >
                         {t.active ? 'Aktif' : 'Nonaktif'}
                       </button>
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-3.5 lg:px-5 py-3.5">
                       <div className="flex items-center gap-3">
-                        <button type="button" onClick={() => openEdit(t)} aria-label={`Ubah ${t.name}`} className="text-[#5A625D] hover:text-[#1B3B2B] cursor-pointer">
+                        <button type="button" onClick={() => openEdit(t)} aria-label={`Ubah ${t.name}`} className="p-1.5 rounded-lg text-[#5A625D] hover:text-[#1B3B2B] hover:bg-[#FAF4E8] cursor-pointer">
                           <Pencil className="w-4 h-4" />
                         </button>
-                        <button type="button" onClick={() => setToDelete(t)} aria-label={`Hapus ${t.name}`} className="text-[#C0392B] hover:text-[#8E2A20] cursor-pointer">
+                        <button type="button" onClick={() => setToDelete(t)} aria-label={`Hapus ${t.name}`} className="p-1.5 rounded-lg text-[#C0392B] hover:text-[#8E2A20] hover:bg-[#FBF3F3] cursor-pointer">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -933,8 +942,8 @@ function BookingsPage({ bookings, setBookings }) {
         title="Kelola Pemesanan"
         subtitle="Lihat dan kelola data pemesanan tiket."
         action={
-          <div className="flex items-center gap-3">
-            <div className="relative">
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            <div className="relative flex-1 sm:flex-initial">
               <Search className="w-4 h-4 text-[#6C736F] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 value={query}
@@ -943,7 +952,7 @@ function BookingsPage({ bookings, setBookings }) {
                   setPage(1);
                 }}
                 placeholder="Cari nama, no. booking..."
-                className="h-10 w-56 lg:w-64 pl-10 pr-3 rounded-full bg-[#F3EAD3] text-xs text-[#18211C] placeholder:text-[#6C736F] focus:outline-none focus:ring-2 focus:ring-[#1B3B2B]/30"
+                className="h-10 w-full sm:w-56 lg:w-64 pl-10 pr-3 rounded-full bg-[#F3EAD3] text-xs text-[#18211C] placeholder:text-[#6C736F] focus:outline-none focus:ring-2 focus:ring-[#1B3B2B]/30"
               />
             </div>
             <div className="relative">
@@ -978,36 +987,36 @@ function BookingsPage({ bookings, setBookings }) {
         }
       />
 
-      <div className="flex-1 bg-white px-5 lg:px-8 pb-8">
-        <div className="rounded-2xl border border-[#EFE6CF] shadow-sm bg-white">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
+      <div className="flex-1 bg-white px-5 md:px-6 lg:px-8 py-6 pb-8">
+        <div className="max-w-7xl mx-auto w-full rounded-2xl border border-[#EFE6CF] shadow-sm bg-white">
+          <div className="overflow-x-auto md:overflow-visible">
+            <table className="w-full min-w-[620px] md:min-w-full text-sm">
               <thead>
                 <tr className="bg-[#F7F0DF] text-[11px] text-[#4B4636]">
-                  <th className="px-5 py-3.5 text-left font-bold rounded-tl-2xl">No. Booking</th>
-                  <th className="px-5 py-3.5 text-left font-bold">Nama Pengunjung</th>
-                  <th className="px-5 py-3.5 text-left font-bold">Tanggal Kunjungan</th>
-                  <th className="px-5 py-3.5 text-left font-bold">Jumlah</th>
-                  <th className="px-5 py-3.5 text-left font-bold">Status</th>
-                  <th className="px-5 py-3.5 text-left font-bold rounded-tr-2xl">Aksi</th>
+                  <th className="px-3.5 lg:px-5 py-3.5 text-left font-bold rounded-tl-2xl">No. Booking</th>
+                  <th className="px-3.5 lg:px-5 py-3.5 text-left font-bold">Nama Pengunjung</th>
+                  <th className="px-3.5 lg:px-5 py-3.5 text-left font-bold">Tanggal Kunjungan</th>
+                  <th className="px-3.5 lg:px-5 py-3.5 text-left font-bold">Jumlah</th>
+                  <th className="px-3.5 lg:px-5 py-3.5 text-left font-bold">Status</th>
+                  <th className="px-3.5 lg:px-5 py-3.5 text-left font-bold rounded-tr-2xl">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((b) => (
                   <tr key={b.code} className="border-t border-[#F1EAD7]">
-                    <td className="px-5 py-4 text-[12px] font-bold font-mono">{b.code}</td>
-                    <td className="px-5 py-4 text-[13px] font-bold">{b.name}</td>
-                    <td className="px-5 py-4 text-[13px]">{formatDate(b.date, true)}</td>
-                    <td className="px-5 py-4 text-[13px] font-semibold">{b.qty}</td>
-                    <td className="px-5 py-4">
-                      <span className={`px-3 py-1 rounded-full text-[11px] font-semibold ${BOOKING_STATUS_STYLE[b.status]}`}>{b.status}</span>
+                    <td className="px-3.5 lg:px-5 py-4 text-[12px] font-bold font-mono whitespace-nowrap">{b.code}</td>
+                    <td className="px-3.5 lg:px-5 py-4 text-[13px] font-bold">{b.name}</td>
+                    <td className="px-3.5 lg:px-5 py-4 text-[13px] whitespace-nowrap">{formatDate(b.date, true)}</td>
+                    <td className="px-3.5 lg:px-5 py-4 text-[13px] font-semibold">{b.qty}</td>
+                    <td className="px-3.5 lg:px-5 py-4">
+                      <span className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${BOOKING_STATUS_STYLE[b.status]}`}>{b.status}</span>
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-3.5 lg:px-5 py-4">
                       <div className="flex items-center gap-2 relative">
-                        <button type="button" onClick={() => setDetail(b)} aria-label={`Lihat ${b.code}`} className="w-8 h-7 rounded-md border border-[#DED4C2] flex items-center justify-center text-[#18211C] hover:bg-[#F8F2E2] cursor-pointer">
+                        <button type="button" onClick={() => setDetail(b)} aria-label={`Lihat ${b.code}`} className="w-8 h-8 rounded-md border border-[#DED4C2] flex items-center justify-center text-[#18211C] hover:bg-[#F8F2E2] cursor-pointer">
                           <Eye className="w-3.5 h-3.5" />
                         </button>
-                        <button type="button" onClick={() => setMenuFor(menuFor === b.code ? null : b.code)} aria-label={`Menu ${b.code}`} className="w-8 h-7 rounded-md border border-[#DED4C2] flex items-center justify-center text-[#18211C] hover:bg-[#F8F2E2] cursor-pointer">
+                        <button type="button" onClick={() => setMenuFor(menuFor === b.code ? null : b.code)} aria-label={`Menu ${b.code}`} className="w-8 h-8 rounded-md border border-[#DED4C2] flex items-center justify-center text-[#18211C] hover:bg-[#F8F2E2] cursor-pointer">
                           <MoreHorizontal className="w-3.5 h-3.5" />
                         </button>
                         {menuFor === b.code && (
@@ -1165,8 +1174,8 @@ function ScanPage({ bookings, setBookings }) {
         title="Scan QR Code"
         subtitle="Pindai kode QR pada tiket pengunjung untuk memvalidasi akses."
       />
-      <div className="flex-1 bg-white px-5 lg:px-8 pb-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <div className="flex-1 bg-white px-5 md:px-6 lg:px-8 py-6 pb-8">
+        <div className="max-w-7xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-8 items-start">
           <div className="space-y-4">
             <div className="rounded-2xl bg-[#17382A] p-6 shadow-sm">
               <div className="relative mx-auto w-full max-w-[320px] aspect-square flex items-center justify-center">
@@ -1346,37 +1355,41 @@ function InfoPage({ infos, setInfos }) {
         subtitle="Beri pengumuman yang tampil di halaman pemesanan, misalnya perbaikan atau perubahan jadwal."
         action={<PrimaryButton onClick={openNew} icon={Plus}>Tambah Informasi</PrimaryButton>}
       />
-      <div className="flex-1 bg-white px-5 lg:px-8 pb-8 space-y-4">
-        {infos.map((i) => (
-          <div key={i.id} className="rounded-2xl border border-[#EFE6CF] shadow-sm p-4 bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-md bg-[#F6E9B8] text-[#6B5311] text-[10px] font-semibold">{i.category}</span>
-                <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-semibold ${i.active ? 'bg-[#CDEBD6] text-[#1E6B3A]' : 'bg-[#E6E2D6] text-[#6C736F]'}`}>
-                  {i.active ? 'Tampil' : 'Disembunyikan'}
-                </span>
+      <div className="flex-1 bg-white px-5 md:px-6 lg:px-8 py-6 pb-8">
+        <div className="max-w-7xl mx-auto w-full grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-5">
+          {infos.map((i) => (
+            <div key={i.id} className="rounded-2xl border border-[#EFE6CF] shadow-sm p-4 md:p-5 bg-white flex flex-col justify-between">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2.5 py-0.5 rounded-md bg-[#F6E9B8] text-[#6B5311] text-[10px] font-semibold">{i.category}</span>
+                    <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-semibold ${i.active ? 'bg-[#CDEBD6] text-[#1E6B3A]' : 'bg-[#E6E2D6] text-[#6C736F]'}`}>
+                      {i.active ? 'Tampil' : 'Disembunyikan'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Toggle checked={i.active} onChange={(v) => setInfos((prev) => prev.map((x) => (x.id === i.id ? { ...x, active: v } : x)))} label={`Tampilkan ${i.title}`} />
+                    <button type="button" onClick={() => openEdit(i)} className="h-8 px-4 rounded-lg border border-[#DED4C2] bg-white text-[11px] font-semibold cursor-pointer">
+                      Ubah
+                    </button>
+                    <button type="button" onClick={() => setToDelete(i)} className="h-8 px-4 rounded-lg border border-[#F0C9CD] bg-white text-[11px] font-semibold text-[#C0392B] cursor-pointer">
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+                <div className="mt-3">
+                  <InfoBox title={i.title} body={i.body} />
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Toggle checked={i.active} onChange={(v) => setInfos((prev) => prev.map((x) => (x.id === i.id ? { ...x, active: v } : x)))} label={`Tampilkan ${i.title}`} />
-                <button type="button" onClick={() => openEdit(i)} className="h-8 px-4 rounded-lg border border-[#DED4C2] bg-white text-[11px] font-semibold cursor-pointer">
-                  Ubah
-                </button>
-                <button type="button" onClick={() => setToDelete(i)} className="h-8 px-4 rounded-lg border border-[#F0C9CD] bg-white text-[11px] font-semibold text-[#C0392B] cursor-pointer">
-                  Hapus
-                </button>
-              </div>
+              <div className="mt-3 text-[11px] text-[#6C736F]">{dateLine(i)}</div>
             </div>
-            <div className="mt-3">
-              <InfoBox title={i.title} body={i.body} />
+          ))}
+          {infos.length === 0 && (
+            <div className="xl:col-span-2 rounded-2xl border border-dashed border-[#D8CEBC] bg-[#FBF8EF] px-6 py-14 text-center text-xs text-[#6C736F]">
+              Belum ada informasi. Klik "Tambah Informasi" untuk membuat pengumuman.
             </div>
-            <div className="mt-3 text-[11px] text-[#6C736F]">{dateLine(i)}</div>
-          </div>
-        ))}
-        {infos.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-[#D8CEBC] bg-[#FBF8EF] px-6 py-14 text-center text-xs text-[#6C736F]">
-            Belum ada informasi. Klik "Tambah Informasi" untuk membuat pengumuman.
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {editing && (
