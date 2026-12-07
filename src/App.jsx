@@ -358,27 +358,30 @@ function WelcomeScreen({ onLogin, onRegister }) {
       {/* ===================== IPAD & DESKTOP (>= 768px) ===================== */}
       <div className="hidden md:flex flex-col h-dvh w-full overflow-hidden bg-[#FFF5DC] text-[#18211C] relative">
         {/* Awan krem */}
-        <TopRightCloudOrnament sizeClass="w-[22vw] max-w-[330px] h-auto" className="absolute -top-2 -right-4 z-10" />
         <TopRightCloudOrnament
-          sizeClass="w-[24vw] max-w-[380px] h-auto"
-          className="absolute top-[22%] -left-[3%] -scale-x-100 opacity-90 z-0"
+          sizeClass="w-[27vw] min-w-[220px] max-w-[420px] h-auto"
+          className="absolute -top-3 -right-4 z-10"
+        />
+        <TopRightCloudOrnament
+          sizeClass="w-[30vw] min-w-[240px] max-w-[460px] h-auto"
+          className="absolute top-[20%] -left-[3%] -scale-x-100 opacity-90 z-0"
         />
 
-        {/* Logo */}
-        <div className="relative z-20 shrink-0 flex justify-center pt-6 md:pt-7 lg:pt-8">
+        {/* Logo besar di atas tengah (kompensasi margin transparan PNG) */}
+        <div className="pointer-events-none absolute inset-x-0 top-[0.5%] md:top-[1%] z-20 flex justify-center">
           <img
             src={museumLogo}
             alt="Museum Lawang Sewu — Ticket Reservation"
-            className="w-[clamp(180px,22vw,300px)] h-auto object-contain drop-shadow-sm"
+            className="w-[clamp(300px,34vw,520px)] h-auto object-contain drop-shadow-sm"
           />
         </div>
 
-        {/* Panggung ilustrasi museum: gedung selalu di pojok kanan bawah di semua resolusi */}
+        {/* Panggung ilustrasi museum: besar seperti referensi & selalu di pojok kanan bawah */}
         <div className="relative flex-1 min-h-0 w-full pointer-events-none overflow-hidden">
           <svg
             viewBox="0 0 400 360"
             aria-hidden="true"
-            className="absolute z-0 right-[-2%] bottom-[4%] w-[52%] md:w-[44%] lg:w-[38%] max-w-[580px]"
+            className="absolute z-0 right-[-4%] bottom-[-4%] w-[62%] md:w-[56%] lg:w-[48%] max-w-[860px]"
           >
             <g fill="#C3D8EE">
               <circle cx="260" cy="150" r="90" />
@@ -396,7 +399,7 @@ function WelcomeScreen({ onLogin, onRegister }) {
           <svg
             viewBox="0 0 400 360"
             aria-hidden="true"
-            className="absolute z-0 left-[-4%] bottom-[2%] w-[28%] md:w-[24%] max-w-[380px]"
+            className="absolute z-0 left-[-4%] bottom-[0%] w-[34%] md:w-[29%] lg:w-[26%] max-w-[480px]"
           >
             <g fill="#C3D8EE">
               <circle cx="130" cy="250" r="80" />
@@ -413,7 +416,7 @@ function WelcomeScreen({ onLogin, onRegister }) {
           <img
             src={museumCutout}
             alt="Museum Lawang Sewu"
-            className="absolute bottom-0 right-0 z-10 h-[92%] max-h-[720px] w-auto max-w-[90%] object-contain object-right-bottom select-none"
+            className="absolute bottom-0 right-0 z-10 h-[108%] md:h-[114%] lg:h-[126%] max-h-[1240px] w-auto max-w-[104%] lg:max-w-[88vw] object-contain object-right-bottom select-none"
           />
         </div>
 
