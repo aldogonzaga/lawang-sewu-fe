@@ -12,41 +12,43 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-* {
-  box-sizing: border-box;
-}
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 
-html {
-  scroll-behavior: smooth;
-}
+  html {
+    scroll-behavior: smooth;
+  }
 
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-}
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+  }
 
-button, input, select, textarea {
-  font: inherit;
-}
+  button, input, select, textarea {
+    font: inherit;
+  }
 
-button, a, [role="button"] {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
+  button, a, [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-img {
-  max-width: 100%;
-  height: auto;
-}
+  img {
+    max-width: 100%;
+    height: auto;
+  }
 
-svg {
-  flex-shrink: 0;
-}
+  svg {
+    flex-shrink: 0;
+  }
 
-input {
-  min-width: 0;
-  max-width: 100%;
+  input {
+    min-width: 0;
+    max-width: 100%;
+  }
 }
 
 .hero-section {

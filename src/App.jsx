@@ -312,12 +312,12 @@ function WelcomeScreen({ onLogin, onRegister }) {
           />
         </div>
 
-        {/* Panggung ilustrasi museum */}
-        <div className="relative flex-1 min-h-0 w-full flex items-end justify-center pointer-events-none overflow-hidden">
+        {/* Panggung ilustrasi museum: gedung selalu di pojok kanan bawah di semua resolusi */}
+        <div className="relative flex-1 min-h-0 w-full pointer-events-none overflow-hidden">
           <svg
             viewBox="0 0 400 360"
             aria-hidden="true"
-            className="absolute z-0 right-[-2%] lg:right-[2%] top-[4%] w-[42%] md:w-[36%] max-w-[540px]"
+            className="absolute z-0 right-[-2%] bottom-[4%] w-[52%] md:w-[44%] lg:w-[38%] max-w-[580px]"
           >
             <g fill="#C3D8EE">
               <circle cx="260" cy="150" r="90" />
@@ -352,7 +352,7 @@ function WelcomeScreen({ onLogin, onRegister }) {
           <img
             src={museumCutout}
             alt="Museum Lawang Sewu"
-            className="relative z-10 h-full max-h-[620px] w-auto max-w-[94%] lg:max-w-[960px] object-contain object-bottom select-none"
+            className="absolute bottom-0 right-0 z-10 h-[92%] max-h-[720px] w-auto max-w-[90%] object-contain object-right-bottom select-none"
           />
         </div>
 
