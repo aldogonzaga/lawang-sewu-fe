@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { publicApi, visitorApi, tokenStorage } from './utils/api';
 import heroImage from './assets/hero.webp';
 import museumCutout from './assets/museum-cutout.png';
 import museumPhoto from './assets/museum-photo.jpg';
@@ -1087,17 +1088,22 @@ export default function App() {
   const [showMaintenanceBanner, setShowMaintenanceBanner] = useState(true);
   const [showDescriptionAccordion, setShowDescriptionAccordion] = useState(true);
 
+  // Katalog tiket & pengumuman dari backend
+  const [ticketOptions, setTicketOptions] = useState(TICKET_OPTIONS);
+  const [announcements, setAnnouncements] = useState([]);
+
   // Form Pemesanan Tiket
-  const [bookingForm, setBookingForm] = useState({
-    date: '2026-11-27',
+  const [bookingForm, setBookingForm] = useState(() => ({
+    date: new Date().toISOString().slice(0, 10),
     paymentMethod: 'E-Wallet',
     ticketType: 'reguler',
     qty: 1,
-  });
+  }));
 
   // Alur Pembayaran, Hasil Pembayaran, E-Tiket & Unduhan
   const [showPaymentScreen, setShowPaymentScreen] = useState(false);
   const [simulatePaymentOutcome, setSimulatePaymentOutcome] = useState('success'); // 'success' | 'failed'
+  const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
   const [paymentResult, setPaymentResult] = useState(null); // null | { status: 'success' | 'failed', ticket }
   const [showYourTicketScreen, setShowYourTicketScreen] = useState(false);
   const [yourTicketVariant, setYourTicketVariant] = useState('reguler'); // 'reguler' | 'vip' | 'pelajar'
@@ -1106,17 +1112,93 @@ export default function App() {
   const [showDownloadedScreen, setShowDownloadedScreen] = useState(false);
 
   // Riwayat Tiket & Detail Tiket
-  const [tickets, setTickets] = useState(INITIAL_TICKETS);
+  const [tickets, setTickets] = useState([]);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [historyPage, setHistoryPage] = useState(1);
   const [selectedTicketDetail, setSelectedTicketDetail] = useState(null);
 
   const selectedTicketOption = useMemo(
-    () => TICKET_OPTIONS.find((item) => item.id === bookingForm.ticketType) || TICKET_OPTIONS[0],
-    [bookingForm.ticketType]
+    () => ticketOptions.find((item) => item.id === bookingForm.ticketType) || ticketOptions[0] || TICKET_OPTIONS[0],
+    [ticketOptions, bookingForm.ticketType]
   );
 
   const totalPrice = selectedTicketOption.price * bookingForm.qty;
+
+  const minTicketPrice = useMemo(() => {
+    if (!ticketOptions.length) return 10000;
+    return Math.min(...ticketOptions.map((item) => Number(item.price) || 0));
+  }, [ticketOptions]);
+
+  const loadPublicCatalog = useCallback(async () => {
+    try {
+      const [ticketsRes, announcementsRes] = await Promise.all([
+        publicApi.getTicketTypes(),
+        publicApi.getAnnouncements(),
+      ]);
+      if (Array.isArray(ticketsRes?.ticketTypes) && ticketsRes.ticketTypes.length > 0) {
+        setTicketOptions(ticketsRes.ticketTypes);
+        setBookingForm((prev) => {
+          const exists = ticketsRes.ticketTypes.some((t) => t.id === prev.ticketType);
+          return exists ? prev : { ...prev, ticketType: ticketsRes.ticketTypes[0].id };
+        });
+      }
+      if (Array.isArray(announcementsRes?.announcements)) {
+        setAnnouncements(announcementsRes.announcements);
+      }
+    } catch {
+      // Tetap gunakan data fallback lokal jika backend belum aktif
+    }
+  }, []);
+
+  const loadVisitorBookings = useCallback(async (token) => {
+    const authToken = token || tokenStorage.getVisitor();
+    if (!authToken) return;
+    try {
+      const res = await visitorApi.getBookings(authToken);
+      if (Array.isArray(res?.bookings)) {
+        setTickets(res.bookings);
+        if (res.bookings.length > 0) {
+          setActiveTicketDisplay((prev) => prev || res.bookings[0]);
+        }
+      }
+    } catch {
+      // Abaikan sementara jika gagal memuat riwayat
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      if (active) await loadPublicCatalog();
+    })();
+    return () => {
+      active = false;
+    };
+  }, [loadPublicCatalog]);
+
+  useEffect(() => {
+    const token = tokenStorage.getVisitor();
+    if (!token) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const meRes = await visitorApi.me(token);
+        if (cancelled) return;
+        if (meRes?.user) {
+          setActiveUser(meRes.user);
+          setView('dashboard');
+          await loadVisitorBookings(token);
+        }
+      } catch {
+        if (!cancelled) {
+          tokenStorage.clearVisitor();
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [loadVisitorBookings]);
 
   const formattedBookingDate = useMemo(() => {
     if (!bookingForm.date) return '27 November 2026';
@@ -1144,12 +1226,17 @@ export default function App() {
     setSelectedTicketDetail(null);
     setShowHistoryModal(false);
     setActiveTab(targetTab);
+    if (targetTab === 'riwayat') {
+      loadVisitorBookings();
+    } else if (targetTab === 'beranda' || targetTab === 'pesan') {
+      loadPublicCatalog();
+    }
   };
 
   // ==========================================================================
   // HANDLER AUTENTIKASI
   // ==========================================================================
-  const handleLoginSubmit = (e) => {
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
     if (!loginData.identifier.trim() || !loginData.password.trim()) {
@@ -1157,39 +1244,26 @@ export default function App() {
       return;
     }
     setIsLoading(true);
-    setTimeout(() => {
-      const cleanName = loginData.identifier.includes('@')
-        ? loginData.identifier.split('@')[0].replace(/[._-]/g, ' ')
-        : loginData.identifier.trim();
-      setActiveUser({
-        name: cleanName.replace(/\b\w/g, (ch) => ch.toUpperCase()) || 'Pengunjung',
-        email: loginData.identifier.includes('@')
-          ? loginData.identifier.trim()
-          : `${loginData.identifier.trim()}@lawangsewu.id`,
-      });
-      setIsLoading(false);
+    try {
+      const res = await visitorApi.login(loginData.identifier.trim(), loginData.password);
+      tokenStorage.setVisitor(res.token, loginData.remember);
+      setActiveUser(res.user);
+      await Promise.all([loadVisitorBookings(res.token), loadPublicCatalog()]);
       resetBookingFlow('beranda');
       setView('dashboard');
       showToast('Selamat datang kembali di Museum Lawang Sewu!');
-    }, 450);
+    } catch (err) {
+      setErrorMessage(err.message || 'Gagal masuk ke akun.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleGoogleLogin = () => {
-    setErrorMessage('');
-    setIsLoading(true);
-    setTimeout(() => {
-      setActiveUser({
-        name: 'Pengunjung Google',
-        email: 'pengunjung.google@gmail.com',
-      });
-      setIsLoading(false);
-      resetBookingFlow('beranda');
-      setView('dashboard');
-      showToast('Berhasil masuk menggunakan akun Google.');
-    }, 400);
+    setErrorMessage('Masuk dengan Google belum tersedia. Gunakan akun terdaftar atau daftar akun baru.');
   };
 
-  const handleRegisterSubmit = (e) => {
+  const handleRegisterSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
     if (
@@ -1210,25 +1284,38 @@ export default function App() {
       return;
     }
     setIsLoading(true);
-    setTimeout(() => {
-      setActiveUser({
-        name: registerData.name.trim(),
-        email: registerData.email.trim(),
-      });
-      setIsLoading(false);
+    try {
+      const res = await visitorApi.register(
+        registerData.name.trim(),
+        registerData.email.trim(),
+        registerData.password
+      );
+      tokenStorage.setVisitor(res.token, true);
+      setActiveUser(res.user);
+      setTickets([]);
+      await loadPublicCatalog();
       resetBookingFlow('beranda');
       setView('dashboard');
-      showToast(`Akun ${registerData.name.trim()} berhasil dibuat!`);
-    }, 450);
+      showToast(`Akun ${res.user.name} berhasil dibuat!`);
+    } catch (err) {
+      setErrorMessage(err.message || 'Pendaftaran akun gagal.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleForgotSubmit = (e) => {
+  const handleForgotSubmit = async (e) => {
     e.preventDefault();
     if (!forgotEmail.trim()) {
       setForgotMessage('Masukkan email terdaftar Anda terlebih dahulu.');
       return;
     }
-    setForgotMessage(`Tautan reset password telah dikirim ke ${forgotEmail.trim()}.`);
+    try {
+      const res = await visitorApi.forgotPassword(forgotEmail.trim());
+      setForgotMessage(res.message);
+    } catch (err) {
+      setForgotMessage(err.message || 'Gagal mengirim instruksi reset password.');
+    }
   };
 
   // ==========================================================================
@@ -1242,35 +1329,41 @@ export default function App() {
     setShowPaymentScreen(true);
   };
 
-  const handleExecutePayment = () => {
-    const codeNumber = String(tickets.length + 1).padStart(3, '0');
-    const createdTicket = {
-      id: `TKT-${Date.now()}`,
-      code: `LW-20261127-${codeNumber}`,
-      museum: 'Museum Lawang Sewu',
-      date: formattedBookingDate,
-      time: '08.00 - 16.00 WIB',
-      status: simulatePaymentOutcome === 'success' ? 'Unused' : 'Batal',
-      price: totalPrice,
-      variant: bookingForm.ticketType,
-      qty: bookingForm.qty,
-      paymentMethod: bookingForm.paymentMethod,
-      locked: simulatePaymentOutcome !== 'success',
-    };
-
-    setTickets((prev) => [createdTicket, ...prev]);
-    setActiveTicketDisplay(createdTicket);
-    setYourTicketVariant(bookingForm.ticketType);
-    setYourTicketLocked(simulatePaymentOutcome !== 'success');
-    setShowPaymentScreen(false);
-    setPaymentResult({
-      status: simulatePaymentOutcome,
-      ticket: createdTicket,
-    });
+  const handleExecutePayment = async () => {
+    const token = tokenStorage.getVisitor();
+    if (!token) {
+      setErrorMessage('Sesi Anda telah berakhir. Silakan masuk kembali.');
+      setView('login');
+      return;
+    }
+    setIsSubmittingBooking(true);
+    try {
+      const res = await visitorApi.createBooking(token, {
+        ticketType: bookingForm.ticketType,
+        date: bookingForm.date,
+        qty: bookingForm.qty,
+        paymentMethod: bookingForm.paymentMethod,
+        simulateOutcome: simulatePaymentOutcome,
+      });
+      const createdTicket = res.booking;
+      setTickets((prev) => [createdTicket, ...prev]);
+      setActiveTicketDisplay(createdTicket);
+      setYourTicketVariant(createdTicket.variant || bookingForm.ticketType);
+      setYourTicketLocked(Boolean(createdTicket.locked));
+      setShowPaymentScreen(false);
+      setPaymentResult({
+        status: simulatePaymentOutcome,
+        ticket: createdTicket,
+      });
+    } catch (err) {
+      showToast(err.message || 'Gagal memproses pemesanan tiket.');
+    } finally {
+      setIsSubmittingBooking(false);
+    }
   };
 
   const openYourTicketView = (ticketItem = null, forceLocked = null) => {
-    const targetTicket = ticketItem || paymentResult?.ticket || activeTicketDisplay || INITIAL_TICKETS[0];
+    const targetTicket = ticketItem || paymentResult?.ticket || activeTicketDisplay || tickets[0] || INITIAL_TICKETS[0];
     const variantKey = targetTicket.variant || bookingForm.ticketType || 'reguler';
     const isLocked =
       typeof forceLocked === 'boolean'
@@ -1287,8 +1380,8 @@ export default function App() {
   };
 
   const handleDownloadTicket = (targetTicket = null) => {
-    const item = targetTicket || paymentResult?.ticket || activeTicketDisplay || INITIAL_TICKETS[0];
-    const variantMeta = TICKET_OPTIONS.find((t) => t.id === item.variant) || TICKET_OPTIONS[0];
+    const item = targetTicket || paymentResult?.ticket || activeTicketDisplay || tickets[0] || INITIAL_TICKETS[0];
+    const variantMeta = ticketOptions.find((t) => t.id === item.variant) || ticketOptions[0] || TICKET_OPTIONS[0];
 
     try {
       const svgTicket = `<?xml version="1.0" encoding="UTF-8"?>
@@ -1735,9 +1828,19 @@ export default function App() {
   );
 
   const currentVariantMeta =
-    TICKET_OPTIONS.find((item) => item.id === yourTicketVariant) || TICKET_OPTIONS[0];
+    ticketOptions.find((item) => item.id === yourTicketVariant) || ticketOptions[0] || TICKET_OPTIONS[0];
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const token = tokenStorage.getVisitor();
+    if (token) {
+      try {
+        await visitorApi.logout(token);
+      } catch {
+        // Tetap bersihkan sesi lokal jika logout server gagal
+      }
+    }
+    tokenStorage.clearVisitor();
+    setTickets([]);
     setShowHistoryModal(false);
     setSelectedTicketDetail(null);
     resetBookingFlow('beranda');
@@ -2201,25 +2304,30 @@ export default function App() {
                 </div>
               </div>
 
-              {showMaintenanceBanner && (
-                <div className="order-first md:order-none rounded-xl bg-[#F5ECCF] border border-[#E6D5A7] px-3 py-2.5 md:p-4 flex items-start gap-2.5 text-[10px] md:text-[13px] text-[#4C422B]">
-                  <Info className="w-4 h-4 text-[#8B6F28] shrink-0 mt-0.5" />
-                  <div className="flex-1 leading-relaxed">
-                    <span className="font-bold block text-[#18211C] mb-0.5">
-                      Sedang Ada Perbaikan.
-                    </span>
-                    Pastikan tanggal dan jadwal kunjungan Anda sudah sesuai. Jadwal operasional
-                    museum dapat berubah sewaktu-waktu karena kondisi tertentu. Silakan periksa
-                    informasi terbaru sebelum melakukan pemesanan.
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowMaintenanceBanner(false)}
-                    aria-label="Tutup pemberitahuan"
-                    className="text-[#6E6243] hover:text-[#18211C] cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                  </button>
+              {showMaintenanceBanner && announcements.length > 0 && (
+                <div className="order-first md:order-none space-y-2">
+                  {announcements.map((info) => (
+                    <div
+                      key={info.id}
+                      className="rounded-xl bg-[#F5ECCF] border border-[#E6D5A7] px-3 py-2.5 md:p-4 flex items-start gap-2.5 text-[10px] md:text-[13px] text-[#4C422B]"
+                    >
+                      <Info className="w-4 h-4 text-[#8B6F28] shrink-0 mt-0.5" />
+                      <div className="flex-1 leading-relaxed">
+                        <span className="font-bold block text-[#18211C] mb-0.5">
+                          {info.title}
+                        </span>
+                        {info.body}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowMaintenanceBanner(false)}
+                        aria-label="Tutup pemberitahuan"
+                        className="text-[#6E6243] hover:text-[#18211C] cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                      </button>
+                    </div>
+                  ))}
                 </div>
               )}
 
@@ -2377,7 +2485,7 @@ export default function App() {
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
-                  {TICKET_OPTIONS.map((option) => (
+                  {ticketOptions.map((option) => (
                     <div
                       key={`web-card-${option.id}`}
                       className="rounded-2xl bg-[#FFFDF9] border border-[#E4D7BE] p-5 lg:p-7 flex flex-col justify-between space-y-5 lg:space-y-6 shadow-2xs hover:border-[#1B3B2B]/50 hover:shadow-md transition-all"
@@ -2665,10 +2773,11 @@ export default function App() {
 
                   <button
                     type="button"
+                    disabled={isSubmittingBooking}
                     onClick={handleExecutePayment}
-                    className="w-full h-11 rounded-xl bg-[#1B3B2B] hover:bg-[#132B1F] active:scale-[0.99] text-[#FAF4E8] font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+                    className="w-full h-11 rounded-xl bg-[#1B3B2B] hover:bg-[#132B1F] active:scale-[0.99] text-[#FAF4E8] font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer disabled:opacity-60"
                   >
-                    <span>Bayar Sekarang</span>
+                    <span>{isSubmittingBooking ? 'Memproses...' : 'Bayar Sekarang'}</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -2698,6 +2807,23 @@ export default function App() {
                 >
                   Pesan Tiket
                 </h1>
+
+                {announcements.length > 0 && (
+                  <div className="space-y-2">
+                    {announcements.map((info) => (
+                      <div
+                        key={`pesan-info-${info.id}`}
+                        className="rounded-xl bg-[#F5ECCF] border border-[#E6D5A7] px-3.5 py-2.5 md:p-4 flex items-start gap-2.5 text-[11px] md:text-[13px] text-[#4C422B]"
+                      >
+                        <Info className="w-4 h-4 text-[#8B6F28] shrink-0 mt-0.5" />
+                        <div className="flex-1 leading-relaxed">
+                          <span className="font-bold text-[#18211C]">{info.title}: </span>
+                          {info.body}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-7 lg:gap-12 items-start">
                   {/* Kolom Kiri: Form Pemesanan */}
@@ -2793,7 +2919,7 @@ export default function App() {
                       </label>
 
                       <div className="space-y-2.5">
-                        {TICKET_OPTIONS.map((option) => {
+                        {ticketOptions.map((option) => {
                           const isSelected = bookingForm.ticketType === option.id;
                           const isVip = option.id === 'vip';
                           return (
@@ -2961,7 +3087,7 @@ export default function App() {
 
                     {showDescriptionAccordion && (
                       <div className="space-y-3 md:space-y-4">
-                        {TICKET_OPTIONS.map((item) => (
+                        {ticketOptions.map((item) => (
                           <div
                             key={`desc-${item.id}`}
                             className="rounded-xl md:rounded-2xl bg-[#F4E6C4] border border-[#E3CFA0] p-4 md:p-5 space-y-1.5 md:space-y-2 text-[11.5px] md:text-[13px] text-[#2F2B21] leading-relaxed"
@@ -3006,20 +3132,36 @@ export default function App() {
                 </div>
 
                 <div className="p-4 md:p-6 lg:p-8 space-y-4 md:space-y-5">
-                  {paginatedTickets.map((item) => (
-                    <TicketHistoryRow
-                      key={`web-history-${item.id}`}
-                      item={item}
-                      onOpen={(ticket) => openYourTicketView(ticket)}
-                    />
-                  ))}
-                  <div className="pt-2">
-                    <HistoryPagination
-                      page={historyPage}
-                      totalPages={totalPages}
-                      onChange={setHistoryPage}
-                    />
-                  </div>
+                  {paginatedTickets.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-[#D8CEBC] bg-[#FBF8EF] px-6 py-12 text-center space-y-3">
+                      <p className="text-sm font-semibold text-[#18211C]">Belum ada riwayat tiket</p>
+                      <p className="text-xs text-[#5A625D]">Pesan tiket kunjungan Anda terlebih dahulu untuk melihat e-tiket di sini.</p>
+                      <button
+                        type="button"
+                        onClick={() => resetBookingFlow('pesan')}
+                        className="h-9 px-5 rounded-full bg-[#1B3B2B] text-[#FAF4E8] text-xs font-semibold cursor-pointer"
+                      >
+                        Pesan Tiket Sekarang
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      {paginatedTickets.map((item) => (
+                        <TicketHistoryRow
+                          key={`web-history-${item.id}`}
+                          item={item}
+                          onOpen={(ticket) => openYourTicketView(ticket)}
+                        />
+                      ))}
+                      <div className="pt-2">
+                        <HistoryPagination
+                          page={historyPage}
+                          totalPages={totalPages}
+                          onChange={setHistoryPage}
+                        />
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -3273,7 +3415,7 @@ export default function App() {
                         </div>
                         <div className="px-4 md:px-5 py-3 md:py-3.5 lg:py-4 flex items-center justify-between gap-2">
                           <span className="text-[#5A625D]">Harga mulai</span>
-                          <span className="font-bold text-[#18211C]">Rp 10.000</span>
+                          <span className="font-bold text-[#18211C]">{formatRupiah(minTicketPrice)}</span>
                         </div>
                       </div>
                     </div>
@@ -3301,6 +3443,7 @@ export default function App() {
               setHistoryPage(1);
               setSelectedTicketDetail(null);
               setShowHistoryModal(true);
+              loadVisitorBookings();
             }}
             aria-label="Riwayat Tiket"
             className="md:hidden fixed right-5 bottom-20 sm:right-[max(1.25rem,calc(50%-200px))] z-30 w-13 h-13 rounded-full bg-[#E3CE9E] hover:bg-[#D9C08B] active:scale-95 text-[#1B3B2B] shadow-lg border border-[#CBB37F] flex items-center justify-center transition-all cursor-pointer"
@@ -3383,22 +3526,38 @@ export default function App() {
 
               <div className="p-3">
                 {!selectedTicketDetail ? (
-                  <div className="space-y-3.5">
-                    {paginatedTickets.map((item) => (
-                      <TicketHistoryRow
-                        key={item.id}
-                        item={item}
-                        onOpen={setSelectedTicketDetail}
-                      />
-                    ))}
-                    <div className="pt-2">
-                      <HistoryPagination
-                        page={historyPage}
-                        totalPages={totalPages}
-                        onChange={setHistoryPage}
-                      />
+                  paginatedTickets.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-[#D8CEBC] bg-[#FBF8EF] px-5 py-10 text-center space-y-2.5">
+                      <p className="text-xs font-semibold text-[#18211C]">Belum ada riwayat tiket.</p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowHistoryModal(false);
+                          resetBookingFlow('pesan');
+                        }}
+                        className="h-8 px-4 rounded-full bg-[#1B3B2B] text-[#FAF4E8] text-[11px] font-semibold cursor-pointer"
+                      >
+                        Pesan Tiket
+                      </button>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="space-y-3.5">
+                      {paginatedTickets.map((item) => (
+                        <TicketHistoryRow
+                          key={item.id}
+                          item={item}
+                          onOpen={setSelectedTicketDetail}
+                        />
+                      ))}
+                      <div className="pt-2">
+                        <HistoryPagination
+                          page={historyPage}
+                          totalPages={totalPages}
+                          onChange={setHistoryPage}
+                        />
+                      </div>
+                    </div>
+                  )
                 ) : (
                   <div className="rounded-2xl bg-[#FFFDF9] border border-[#E4D7BE] p-4 space-y-3 text-center">
                     <div className="text-xs font-semibold text-[#5A625D]">

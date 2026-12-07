@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import heroImage from './assets/hero.webp';
 import loginHeroBackground from './assets/login-hero-bg.png';
 import museumLogo from './assets/museum-logo.png';
 import { TopRightCloudOrnament, LoginCloudCornerWeb } from './Ornaments';
+import { adminApi, tokenStorage } from './utils/api';
 import {
   AlertTriangle,
   ArrowRight,
@@ -38,12 +39,11 @@ import {
 
 /* ==========================================================================
    Panel Admin Museum Lawang Sewu
-   - Login admin (demo: username "admin", password "admin123")
+   - Login admin (akun default seeder: username "admin", password "admin123")
    - Dashboard, Kelola Tiket, Kelola Pemesanan, Scan QR Code, Kelola Informasi
-   Data masih berupa data contoh di memori (belum terhubung ke backend).
+   - Terhubung ke backend Laravel API
    ========================================================================== */
 
-const ADMIN_DEMO = { username: 'admin', password: 'admin123' };
 const SERIF = { fontFamily: "'Playfair Display', Georgia, serif" };
 
 const formatRupiah = (n) => `Rp ${Number(n || 0).toLocaleString('id-ID')}`;
@@ -291,20 +291,26 @@ function AdminLogin({ onLogin, onBack }) {
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setNote('');
     if (!identifier.trim() || !password) {
       setError('Email/username dan password wajib diisi.');
       return;
     }
-    if (identifier.trim().toLowerCase() === ADMIN_DEMO.username && password === ADMIN_DEMO.password) {
-      setError('');
-      onLogin();
-      return;
+    setLoading(true);
+    setError('');
+    try {
+      const res = await adminApi.login(identifier.trim(), password);
+      tokenStorage.setAdmin(res.token, remember);
+      onLogin(res.token, res.user);
+    } catch (err) {
+      setError(err.message || 'Username atau password salah.');
+    } finally {
+      setLoading(false);
     }
-    setError('Username atau password salah. (Demo: admin / admin123)');
   };
 
   return (
@@ -411,9 +417,10 @@ function AdminLogin({ onLogin, onBack }) {
 
                 <button
                   type="submit"
-                  className="w-full h-11 rounded-xl bg-[#1B3B2B] hover:bg-[#132B1F] active:scale-[0.99] text-[#FAF4E8] font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+                  disabled={loading}
+                  className="w-full h-11 rounded-xl bg-[#1B3B2B] hover:bg-[#132B1F] active:scale-[0.99] text-[#FAF4E8] font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer disabled:opacity-60"
                 >
-                  <span>Masuk</span>
+                  <span>{loading ? 'Memproses...' : 'Masuk'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
 
@@ -653,14 +660,33 @@ function StatCard({ icon: Icon, label, value, delta }) {
   );
 }
 
-function DashboardPage({ onNavigate }) {
+function DashboardPage({ onNavigate, token, refreshTick }) {
   const [range, setRange] = useState('7');
-  const series = TREND_DATA[range];
-  const segments = [
+  const [dashboard, setDashboard] = useState(null);
+
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await adminApi.getDashboard(token, range);
+        if (!cancelled) setDashboard(res);
+      } catch {
+        // Fallback ke data default jika gagal memuat
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [token, range, refreshTick]);
+
+  const series = dashboard?.trend || TREND_DATA[range];
+  const segments = dashboard?.statusBreakdown || [
     { label: 'Dikonfirmasi', value: 75, color: '#1B3B2B' },
     { label: 'Menunggu', value: 20, color: '#E8B923' },
     { label: 'Dibatalkan', value: 5, color: '#D9345B' },
   ];
+  const stats = dashboard?.stats || { totalBookings: 0, todayVisitors: 0, confirmedRate: 0 };
 
   return (
     <>
@@ -672,9 +698,9 @@ function DashboardPage({ onNavigate }) {
       <div className="flex-1 bg-[#F5EDD9] px-5 md:px-6 lg:px-8 py-6">
         <div className="max-w-7xl mx-auto w-full space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 lg:gap-4">
-            <StatCard icon={Ticket} label="Total Pemesanan" value="1.248" delta="+12%" />
-            <StatCard icon={Users} label="Pengunjung Hari Ini" value="324" delta="+12%" />
-            <StatCard icon={CheckCircle2} label="Tiket Terjual" value="98%" delta="+12%" />
+            <StatCard icon={Ticket} label="Total Pemesanan" value={Number(stats.totalBookings).toLocaleString('id-ID')} />
+            <StatCard icon={Users} label="Pengunjung Hari Ini" value={Number(stats.todayVisitors).toLocaleString('id-ID')} />
+            <StatCard icon={CheckCircle2} label="Tiket Terkonfirmasi" value={`${stats.confirmedRate}%`} />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-5">
@@ -739,10 +765,11 @@ function DashboardPage({ onNavigate }) {
 }
 
 /* ================================ KELOLA TIKET ================================ */
-function TicketsPage({ tickets, setTickets }) {
+function TicketsPage({ tickets, setTickets, token }) {
   const [editing, setEditing] = useState(null); // null | 'new' | ticket
   const [draft, setDraft] = useState({ name: '', desc: '', price: '', active: true });
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [toDelete, setToDelete] = useState(null);
 
   const openNew = () => {
@@ -756,22 +783,46 @@ function TicketsPage({ tickets, setTickets }) {
     setEditing(t);
   };
 
-  const save = (e) => {
+  const save = async (e) => {
     e.preventDefault();
     const price = Number(draft.price);
     if (!draft.name.trim()) return setError('Nama tiket wajib diisi.');
     if (!Number.isFinite(price) || price < 0 || draft.price === '') return setError('Harga harus berupa angka 0 atau lebih.');
-    if (editing === 'new') {
-      setTickets((prev) => [
-        ...prev,
-        { id: `TP-${Date.now()}`, name: draft.name.trim(), desc: draft.desc.trim(), price, active: draft.active, pos: 'center' },
-      ]);
-    } else {
-      setTickets((prev) =>
-        prev.map((t) => (t.id === editing.id ? { ...t, name: draft.name.trim(), desc: draft.desc.trim(), price, active: draft.active } : t))
-      );
+    setSaving(true);
+    setError('');
+    try {
+      const payload = {
+        name: draft.name.trim(),
+        desc: draft.desc.trim(),
+        price,
+        active: draft.active,
+      };
+      if (editing === 'new') {
+        const res = await adminApi.createTicketType(token, payload);
+        setTickets((prev) => [...prev, res.ticketType]);
+      } else {
+        const res = await adminApi.updateTicketType(token, editing.dbId || editing.id, payload);
+        setTickets((prev) =>
+          prev.map((t) => ((t.dbId || t.id) === (editing.dbId || editing.id) ? res.ticketType : t))
+        );
+      }
+      setEditing(null);
+    } catch (err) {
+      setError(err.message || 'Gagal menyimpan tiket.');
+    } finally {
+      setSaving(false);
     }
-    setEditing(null);
+  };
+
+  const toggleActive = async (t) => {
+    try {
+      const res = await adminApi.updateTicketType(token, t.dbId || t.id, { active: !t.active });
+      setTickets((prev) =>
+        prev.map((x) => ((x.dbId || x.id) === (t.dbId || t.id) ? res.ticketType : x))
+      );
+    } catch (err) {
+      setError(err.message || 'Gagal mengubah status tiket.');
+    }
   };
 
   return (
@@ -815,7 +866,7 @@ function TicketsPage({ tickets, setTickets }) {
                     <td className="px-3.5 lg:px-5 py-3.5">
                       <button
                         type="button"
-                        onClick={() => setTickets((prev) => prev.map((x) => (x.id === t.id ? { ...x, active: !x.active } : x)))}
+                        onClick={() => toggleActive(t)}
                         title="Klik untuk mengubah status"
                         className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
                           t.active ? 'bg-[#CDEBD6] text-[#1E6B3A]' : 'bg-[#E6E2D6] text-[#6C736F]'
@@ -884,7 +935,9 @@ function TicketsPage({ tickets, setTickets }) {
               <button type="button" onClick={() => setEditing(null)} className="h-9 px-4 rounded-full border border-[#DED4C2] bg-white text-xs font-semibold cursor-pointer">
                 Batal
               </button>
-              <PrimaryButton onClick={save} className="h-9">Simpan Tiket</PrimaryButton>
+              <PrimaryButton onClick={save} className="h-9">
+                {saving ? 'Menyimpan...' : 'Simpan Tiket'}
+              </PrimaryButton>
             </div>
           </form>
         </Modal>
@@ -895,9 +948,13 @@ function TicketsPage({ tickets, setTickets }) {
           title="Hapus tiket?"
           message={`Jenis tiket "${toDelete.name}" akan dihapus dari daftar. Tindakan ini tidak dapat dibatalkan.`}
           onCancel={() => setToDelete(null)}
-          onConfirm={() => {
-            setTickets((prev) => prev.filter((t) => t.id !== toDelete.id));
-            setToDelete(null);
+          onConfirm={async () => {
+            try {
+              await adminApi.deleteTicketType(token, toDelete.dbId || toDelete.id);
+              setTickets((prev) => prev.filter((t) => (t.dbId || t.id) !== (toDelete.dbId || toDelete.id)));
+            } finally {
+              setToDelete(null);
+            }
           }}
         />
       )}
@@ -906,7 +963,7 @@ function TicketsPage({ tickets, setTickets }) {
 }
 
 /* ================================ KELOLA PEMESANAN ================================ */
-function BookingsPage({ bookings, setBookings }) {
+function BookingsPage({ bookings, setBookings, token, onRefresh }) {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('Semua');
   const [filterOpen, setFilterOpen] = useState(false);
@@ -929,9 +986,15 @@ function BookingsPage({ bookings, setBookings }) {
   const current = Math.min(page, pages);
   const rows = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE);
 
-  const setStatus = (code, status) => {
-    setBookings((prev) => prev.map((b) => (b.code === code ? { ...b, status } : b)));
+  const setStatus = async (code, status) => {
     setMenuFor(null);
+    try {
+      const res = await adminApi.updateBookingStatus(token, code, status);
+      setBookings((prev) => prev.map((b) => (b.code === code ? res.booking : b)));
+      if (onRefresh) onRefresh();
+    } catch {
+      // Abaikan jika gagal update
+    }
   };
 
   return (
@@ -1090,9 +1153,14 @@ function BookingsPage({ bookings, setBookings }) {
           title="Hapus data pemesanan?"
           message={`Data pemesanan ${toDelete.code} atas nama ${toDelete.name} akan dihapus.`}
           onCancel={() => setToDelete(null)}
-          onConfirm={() => {
-            setBookings((prev) => prev.filter((b) => b.code !== toDelete.code));
-            setToDelete(null);
+          onConfirm={async () => {
+            try {
+              await adminApi.deleteBooking(token, toDelete.code);
+              setBookings((prev) => prev.filter((b) => b.code !== toDelete.code));
+              if (onRefresh) onRefresh();
+            } finally {
+              setToDelete(null);
+            }
           }}
         />
       )}
@@ -1136,28 +1204,34 @@ function PseudoQr({ seed = 'LW' }) {
   );
 }
 
-function ScanPage({ bookings, setBookings }) {
+function ScanPage({ bookings, setBookings, token, onRefresh }) {
   const [manual, setManual] = useState('');
   const [result, setResult] = useState(null); // { ok, booking?, reason? }
+  const [scanning, setScanning] = useState(false);
 
-  const validate = (rawCode) => {
+  const validate = async (rawCode) => {
     const code = rawCode.trim().toUpperCase();
     if (!code) {
       setResult({ ok: false, reason: 'Masukkan kode booking terlebih dahulu.' });
       return;
     }
-    const b = bookings.find((x) => x.code.toUpperCase() === code);
-    if (!b) return setResult({ ok: false, reason: 'Kode tiket tidak ditemukan.' });
-    if (b.status !== 'Dikonfirmasi') return setResult({ ok: false, reason: `Pemesanan berstatus "${b.status}", belum dapat dipakai masuk.` });
-    if (b.used) return setResult({ ok: false, reason: 'Tiket ini sudah digunakan.' });
-    setBookings((prev) => prev.map((x) => (x.code === b.code ? { ...x, used: true } : x)));
-    setResult({ ok: true, booking: b });
+    setScanning(true);
+    try {
+      const res = await adminApi.scanCode(token, code);
+      setBookings((prev) => prev.map((x) => (x.code === res.booking.code ? res.booking : x)));
+      setResult({ ok: true, booking: res.booking });
+      if (onRefresh) onRefresh();
+    } catch (err) {
+      setResult({ ok: false, reason: err.message || 'QR Tidak Valid.' });
+    } finally {
+      setScanning(false);
+    }
   };
 
   const simulate = () => {
     const next = bookings.find((b) => b.status === 'Dikonfirmasi' && !b.used);
     if (next) validate(next.code);
-    else setResult({ ok: false, reason: 'Tiket sudah digunakan.' });
+    else setResult({ ok: false, reason: 'Tidak ada tiket aktif yang siap dipindai.' });
   };
 
   const reset = () => {
@@ -1233,9 +1307,9 @@ function ScanPage({ bookings, setBookings }) {
                   placeholder="Contoh: LW-20261201-001"
                   className={inputCls}
                 />
-                <button type="submit" className="w-full h-10 rounded-lg bg-[#1B3B2B] hover:bg-[#132B1F] text-[#FAF4E8] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer">
+                <button type="submit" disabled={scanning} className="w-full h-10 rounded-lg bg-[#1B3B2B] hover:bg-[#132B1F] text-[#FAF4E8] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60">
                   <Search className="w-3.5 h-3.5" />
-                  <span>Cari Tiket</span>
+                  <span>{scanning ? 'Memeriksa...' : 'Cari Tiket'}</span>
                 </button>
               </form>
             </div>
@@ -1311,11 +1385,12 @@ function InfoBox({ title, body }) {
   );
 }
 
-function InfoPage({ infos, setInfos }) {
+function InfoPage({ infos, setInfos, token }) {
   const empty = { category: 'Perbaikan', title: '', body: '', start: '', end: '', active: true };
   const [editing, setEditing] = useState(null); // null | 'new' | info
   const [draft, setDraft] = useState(empty);
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [toDelete, setToDelete] = useState(null);
 
   const openNew = () => {
@@ -1324,20 +1399,48 @@ function InfoPage({ infos, setInfos }) {
     setEditing('new');
   };
   const openEdit = (i) => {
-    setDraft({ category: i.category, title: i.title, body: i.body, start: i.start, end: i.end, active: i.active });
+    setDraft({ category: i.category, title: i.title, body: i.body, start: i.start || '', end: i.end || '', active: i.active });
     setError('');
     setEditing(i);
   };
 
-  const save = (e) => {
+  const save = async (e) => {
     e.preventDefault();
     if (!draft.title.trim()) return setError('Judul wajib diisi.');
     if (!draft.body.trim()) return setError('Isi pengumuman wajib diisi.');
     if (draft.start && draft.end && draft.end < draft.start) return setError('Tanggal selesai tidak boleh sebelum tanggal mulai.');
-    const payload = { ...draft, title: draft.title.trim(), body: draft.body.trim() };
-    if (editing === 'new') setInfos((prev) => [{ id: `IN-${Date.now()}`, ...payload }, ...prev]);
-    else setInfos((prev) => prev.map((x) => (x.id === editing.id ? { ...x, ...payload } : x)));
-    setEditing(null);
+    const payload = {
+      ...draft,
+      title: draft.title.trim(),
+      body: draft.body.trim(),
+      start: draft.start || null,
+      end: draft.end || null,
+    };
+    setSaving(true);
+    setError('');
+    try {
+      if (editing === 'new') {
+        const res = await adminApi.createAnnouncement(token, payload);
+        setInfos((prev) => [res.announcement, ...prev]);
+      } else {
+        const res = await adminApi.updateAnnouncement(token, editing.id, payload);
+        setInfos((prev) => prev.map((x) => (x.id === editing.id ? res.announcement : x)));
+      }
+      setEditing(null);
+    } catch (err) {
+      setError(err.message || 'Gagal menyimpan informasi.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const toggleActive = async (i, v) => {
+    try {
+      const res = await adminApi.updateAnnouncement(token, i.id, { active: v });
+      setInfos((prev) => prev.map((x) => (x.id === i.id ? res.announcement : x)));
+    } catch {
+      // Abaikan jika gagal
+    }
   };
 
   const dateLine = (i) => {
@@ -1368,7 +1471,7 @@ function InfoPage({ infos, setInfos }) {
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Toggle checked={i.active} onChange={(v) => setInfos((prev) => prev.map((x) => (x.id === i.id ? { ...x, active: v } : x)))} label={`Tampilkan ${i.title}`} />
+                    <Toggle checked={i.active} onChange={(v) => toggleActive(i, v)} label={`Tampilkan ${i.title}`} />
                     <button type="button" onClick={() => openEdit(i)} className="h-8 px-4 rounded-lg border border-[#DED4C2] bg-white text-[11px] font-semibold cursor-pointer">
                       Ubah
                     </button>
@@ -1443,7 +1546,9 @@ function InfoPage({ infos, setInfos }) {
               <button type="button" onClick={() => setEditing(null)} className="h-9 px-4 rounded-full border border-[#DED4C2] bg-white text-xs font-semibold cursor-pointer">
                 Batal
               </button>
-              <PrimaryButton onClick={save} className="h-9">Simpan Informasi</PrimaryButton>
+              <PrimaryButton onClick={save} className="h-9">
+                {saving ? 'Menyimpan...' : 'Simpan Informasi'}
+              </PrimaryButton>
             </div>
           </form>
         </Modal>
@@ -1454,9 +1559,13 @@ function InfoPage({ infos, setInfos }) {
           title="Hapus informasi?"
           message={`Pengumuman "${toDelete.title}" akan dihapus dari daftar.`}
           onCancel={() => setToDelete(null)}
-          onConfirm={() => {
-            setInfos((prev) => prev.filter((x) => x.id !== toDelete.id));
-            setToDelete(null);
+          onConfirm={async () => {
+            try {
+              await adminApi.deleteAnnouncement(token, toDelete.id);
+              setInfos((prev) => prev.filter((x) => x.id !== toDelete.id));
+            } finally {
+              setToDelete(null);
+            }
           }}
         />
       )}
@@ -1466,28 +1575,112 @@ function InfoPage({ infos, setInfos }) {
 
 /* ================================ ROOT ================================ */
 export default function AdminApp({ onExit }) {
+  const [token, setToken] = useState(() => tokenStorage.getAdmin());
   const [loggedIn, setLoggedIn] = useState(false);
   const [page, setPage] = useState('dashboard');
   const [tickets, setTickets] = useState(TICKETS_INIT);
   const [bookings, setBookings] = useState(BOOKINGS_INIT);
   const [infos, setInfos] = useState(INFOS_INIT);
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  const loadAdminData = useCallback(async (authToken) => {
+    const activeToken = authToken || token;
+    if (!activeToken) return;
+    try {
+      const [tRes, bRes, aRes] = await Promise.all([
+        adminApi.getTicketTypes(activeToken),
+        adminApi.getBookings(activeToken),
+        adminApi.getAnnouncements(activeToken),
+      ]);
+      if (Array.isArray(tRes?.ticketTypes)) setTickets(tRes.ticketTypes);
+      if (Array.isArray(bRes?.bookings)) setBookings(bRes.bookings);
+      if (Array.isArray(aRes?.announcements)) setInfos(aRes.announcements);
+    } catch {
+      // Abaikan jika gagal memuat ulang
+    }
+  }, [token]);
+
+  useEffect(() => {
+    const stored = tokenStorage.getAdmin();
+    if (!stored) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const me = await adminApi.me(stored);
+        if (cancelled) return;
+        if (me?.user?.role === 'admin') {
+          setToken(stored);
+          setLoggedIn(true);
+          await loadAdminData(stored);
+        } else {
+          tokenStorage.clearAdmin();
+          setToken('');
+        }
+      } catch {
+        if (!cancelled) {
+          tokenStorage.clearAdmin();
+          setToken('');
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [loadAdminData]);
+
+  const handleLogin = async (newToken) => {
+    setToken(newToken);
+    setLoggedIn(true);
+    await loadAdminData(newToken);
+  };
+
+  const handleNavigate = (nextPage) => {
+    setPage(nextPage);
+    if (token) {
+      loadAdminData(token);
+      setRefreshTick((t) => t + 1);
+    }
+  };
 
   if (!loggedIn) {
-    return <AdminLogin onLogin={() => setLoggedIn(true)} onBack={onExit} />;
+    return <AdminLogin onLogin={handleLogin} onBack={onExit} />;
   }
 
-  const logout = () => {
+  const logout = async () => {
+    if (token) {
+      try {
+        await adminApi.logout(token);
+      } catch {
+        // Abaikan error logout server
+      }
+    }
+    tokenStorage.clearAdmin();
+    setToken('');
     setLoggedIn(false);
     setPage('dashboard');
   };
 
   return (
-    <AdminShell page={page} onNavigate={setPage} onLogout={logout}>
-      {page === 'dashboard' && <DashboardPage onNavigate={setPage} />}
-      {page === 'tiket' && <TicketsPage tickets={tickets} setTickets={setTickets} />}
-      {page === 'pemesanan' && <BookingsPage bookings={bookings} setBookings={setBookings} />}
-      {page === 'scan' && <ScanPage bookings={bookings} setBookings={setBookings} />}
-      {page === 'informasi' && <InfoPage infos={infos} setInfos={setInfos} />}
+    <AdminShell page={page} onNavigate={handleNavigate} onLogout={logout}>
+      {page === 'dashboard' && <DashboardPage onNavigate={handleNavigate} token={token} refreshTick={refreshTick} />}
+      {page === 'tiket' && <TicketsPage tickets={tickets} setTickets={setTickets} token={token} />}
+      {page === 'pemesanan' && (
+        <BookingsPage
+          bookings={bookings}
+          setBookings={setBookings}
+          token={token}
+          onRefresh={() => setRefreshTick((t) => t + 1)}
+        />
+      )}
+      {page === 'scan' && (
+        <ScanPage
+          bookings={bookings}
+          setBookings={setBookings}
+          token={token}
+          onRefresh={() => setRefreshTick((t) => t + 1)}
+        />
+      )}
+      {page === 'informasi' && <InfoPage infos={infos} setInfos={setInfos} token={token} />}
     </AdminShell>
   );
 }
