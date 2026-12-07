@@ -37,6 +37,8 @@ import {
   Info,
   Hourglass,
   RotateCw,
+  Wallet,
+  CreditCard,
 } from 'lucide-react';
 
 // ============================================================================
@@ -76,6 +78,65 @@ const TICKET_OPTIONS = [
     shortDesc: 'Tarif khusus pelajar & mahasiswa aktif dengan kartu identitas.',
     fullDesc:
       'Tiket khusus pelajar dan mahasiswa aktif. Wajib menunjukkan kartu pelajar atau KTM yang masih berlaku saat masuk, dengan nama yang sesuai data pemesanan. Jika tidak dapat menunjukkan kartu, pengunjung membayar selisih harga dengan tiket reguler. Satu tiket berlaku untuk satu orang.',
+  },
+];
+
+const PAYMENT_METHODS = [
+  {
+    id: 'Midtrans (VA, E-Wallet, Qris)',
+    title: 'Midtrans',
+    fullTitle: 'Midtrans (VA, E-Wallet, Qris)',
+    Icon: QrCode,
+    logos: (
+      <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold">
+        <span className="px-1.5 py-0.5 border border-[#18211C] rounded text-[10px] text-[#18211C] tracking-tighter leading-none">
+          QRIS
+        </span>
+        <span className="text-[#118EEA]">DANA</span>
+        <span className="text-[#4C2A86]">OVO</span>
+      </div>
+    ),
+  },
+  {
+    id: 'Transfer Bank',
+    title: 'Transfer Bank',
+    fullTitle: 'Transfer Bank',
+    Icon: Landmark,
+    logos: (
+      <div className="flex flex-wrap items-center gap-2.5 text-xs font-extrabold">
+        <span className="text-[#005CA8] tracking-tight">BCA</span>
+        <span className="text-[#E05A2B]">BNI</span>
+        <span className="text-[#003D79]">mandiri</span>
+      </div>
+    ),
+  },
+  {
+    id: 'E-Wallet',
+    title: 'E-Wallet',
+    fullTitle: 'E-Wallet',
+    Icon: Wallet,
+    logos: (
+      <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold">
+        <span className="text-[#EE4D2D]">ShopeePay</span>
+        <span className="text-[#118EEA]">DANA</span>
+        <span className="text-[#4C2A86]">OVO</span>
+      </div>
+    ),
+  },
+  {
+    id: 'Kartu Kredit / Debit',
+    title: 'Kartu Kredit / Debit',
+    fullTitle: 'Kartu Kredit / Debit',
+    Icon: CreditCard,
+    logos: (
+      <div className="flex items-center gap-2">
+        <span className="text-xs font-black italic text-[#1A1F71]">VISA</span>
+        <span className="inline-flex items-center">
+          <span className="w-4 h-4 rounded-full bg-[#EB001B] inline-block" />
+          <span className="w-4 h-4 rounded-full bg-[#F79E1B] -ml-1.5 inline-block opacity-90" />
+        </span>
+      </div>
+    ),
   },
 ];
 
@@ -2537,154 +2598,41 @@ export default function App() {
 
                   {/* 4 Kartu Metode Pembayaran: 1 kolom di HP, 2x2 Grid di iPad & Desktop */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 pt-1">
-                    {/* 1. Midtrans */}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setBookingForm({ ...bookingForm, paymentMethod: 'Midtrans (VA, E-Wallet, Qris)' })
-                      }
-                      className={`w-full rounded-2xl bg-[#FFFDF9] p-4 flex items-center justify-between text-left transition-all cursor-pointer ${
-                        bookingForm.paymentMethod === 'Midtrans (VA, E-Wallet, Qris)'
-                          ? 'border-2 border-[#1B3B2B] shadow-xs'
-                          : 'border border-[#DDD2BE]'
-                      }`}
-                    >
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#18211C]">
-                          <span className="text-[#1B3B2B]">⇄</span>
-                          <span>Midtrans (VA, E-Wallet, Qris)</span>
-                        </div>
-                        <div className="flex items-center gap-2.5 pl-5 text-[11px] font-extrabold">
-                          <span className="px-1.5 py-0.5 border border-[#18211C] rounded text-[#18211C] tracking-tighter">
-                            QRIS
+                    {PAYMENT_METHODS.map((method) => {
+                      const active = bookingForm.paymentMethod === method.id;
+                      const MethodIcon = method.Icon;
+                      return (
+                        <button
+                          key={method.id}
+                          type="button"
+                          onClick={() =>
+                            setBookingForm({ ...bookingForm, paymentMethod: method.id })
+                          }
+                          className={`w-full rounded-2xl bg-[#FFFDF9] p-4 flex items-center justify-between text-left transition-all cursor-pointer ${
+                            active
+                              ? 'border-2 border-[#1B3B2B] shadow-xs'
+                              : 'border border-[#DDD2BE]'
+                          }`}
+                        >
+                          <div className="space-y-1.5 min-w-0">
+                            <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#18211C]">
+                              <MethodIcon className="w-4 h-4 text-[#1B3B2B] shrink-0" />
+                              <span className="truncate">{method.fullTitle}</span>
+                            </div>
+                            <div className="pl-6">{method.logos}</div>
+                          </div>
+                          <span
+                            className={`w-6 h-6 rounded-full flex items-center justify-center border shrink-0 ${
+                              active
+                                ? 'bg-[#1B3B2B] border-[#1B3B2B] text-white'
+                                : 'border-[#B8B0A0]'
+                            }`}
+                          >
+                            {active && <span className="text-xs font-bold">✓</span>}
                           </span>
-                          <span className="text-[#118EEA]">DANA</span>
-                          <span className="text-[#4C2A86]">OVO</span>
-                        </div>
-                      </div>
-                      <span
-                        className={`w-6 h-6 rounded-full flex items-center justify-center border ${
-                          bookingForm.paymentMethod === 'Midtrans (VA, E-Wallet, Qris)'
-                            ? 'bg-[#1B3B2B] border-[#1B3B2B] text-white'
-                            : 'border-[#B8B0A0]'
-                        }`}
-                      >
-                        {bookingForm.paymentMethod === 'Midtrans (VA, E-Wallet, Qris)' && (
-                          <span className="text-xs font-bold">✓</span>
-                        )}
-                      </span>
-                    </button>
-
-                    {/* 2. Transfer Bank */}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setBookingForm({ ...bookingForm, paymentMethod: 'Transfer Bank' })
-                      }
-                      className={`w-full rounded-2xl bg-[#FFFDF9] p-4 flex items-center justify-between text-left transition-all cursor-pointer ${
-                        bookingForm.paymentMethod === 'Transfer Bank'
-                          ? 'border-2 border-[#1B3B2B] shadow-xs'
-                          : 'border border-[#DDD2BE]'
-                      }`}
-                    >
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#18211C]">
-                          <Landmark className="w-4 h-4 text-[#1B3B2B]" />
-                          <span>Transfer Bank</span>
-                        </div>
-                        <div className="flex items-center gap-3 pl-6 text-xs font-extrabold">
-                          <span className="text-[#005CA8] tracking-tight">BCA</span>
-                          <span className="text-[#E05A2B]">BNI</span>
-                          <span className="text-[#003D79]">mandiri</span>
-                        </div>
-                      </div>
-                      <span
-                        className={`w-6 h-6 rounded-full flex items-center justify-center border ${
-                          bookingForm.paymentMethod === 'Transfer Bank'
-                            ? 'bg-[#1B3B2B] border-[#1B3B2B] text-white'
-                            : 'border-[#B8B0A0]'
-                        }`}
-                      >
-                        {bookingForm.paymentMethod === 'Transfer Bank' && (
-                          <span className="text-xs font-bold">✓</span>
-                        )}
-                      </span>
-                    </button>
-
-                    {/* 3. E-Wallet */}
-                    <button
-                      type="button"
-                      onClick={() => setBookingForm({ ...bookingForm, paymentMethod: 'E-Wallet' })}
-                      className={`w-full rounded-2xl bg-[#FFFDF9] p-4 flex items-center justify-between text-left transition-all cursor-pointer ${
-                        bookingForm.paymentMethod === 'E-Wallet'
-                          ? 'border-2 border-[#1B3B2B] shadow-xs'
-                          : 'border border-[#DDD2BE]'
-                      }`}
-                    >
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#18211C]">
-                          <span className="w-4 h-4 rounded bg-[#18211C] text-[#FAF4E8] inline-flex items-center justify-center text-[9px]">
-                            ■
-                          </span>
-                          <span>E-Wallet</span>
-                        </div>
-                        <div className="flex items-center gap-3 pl-6 text-xs font-bold">
-                          <span className="text-[#EE4D2D]">ShopeePay</span>
-                          <span className="text-[#118EEA]">DANA</span>
-                        </div>
-                      </div>
-                      <span
-                        className={`w-6 h-6 rounded-full flex items-center justify-center border ${
-                          bookingForm.paymentMethod === 'E-Wallet'
-                            ? 'bg-[#1B3B2B] border-[#1B3B2B] text-white'
-                            : 'border-[#B8B0A0]'
-                        }`}
-                      >
-                        {bookingForm.paymentMethod === 'E-Wallet' && (
-                          <span className="text-xs font-bold">✓</span>
-                        )}
-                      </span>
-                    </button>
-
-                    {/* 4. Kartu Kredit / Debit */}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setBookingForm({ ...bookingForm, paymentMethod: 'Kartu Kredit / Debit' })
-                      }
-                      className={`w-full rounded-2xl bg-[#FFFDF9] p-4 flex items-center justify-between text-left transition-all cursor-pointer ${
-                        bookingForm.paymentMethod === 'Kartu Kredit / Debit'
-                          ? 'border-2 border-[#1B3B2B] shadow-xs'
-                          : 'border border-[#DDD2BE]'
-                      }`}
-                    >
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#18211C]">
-                          <span className="px-1.5 py-0.5 rounded bg-[#18211C] text-[#FAF4E8] text-[9px] font-bold">
-                            CARD
-                          </span>
-                          <span>Kartu Kredit / Debit</span>
-                        </div>
-                        <div className="flex items-center gap-2.5 pl-6">
-                          <span className="text-xs font-black italic text-[#1A1F71]">VISA</span>
-                          <span className="inline-flex items-center">
-                            <span className="w-4 h-4 rounded-full bg-[#EB001B] inline-block" />
-                            <span className="w-4 h-4 rounded-full bg-[#F79E1B] -ml-1.5 inline-block opacity-90" />
-                          </span>
-                        </div>
-                      </div>
-                      <span
-                        className={`w-6 h-6 rounded-full flex items-center justify-center border ${
-                          bookingForm.paymentMethod === 'Kartu Kredit / Debit'
-                            ? 'bg-[#1B3B2B] border-[#1B3B2B] text-white'
-                            : 'border-[#B8B0A0]'
-                        }`}
-                      >
-                        {bookingForm.paymentMethod === 'Kartu Kredit / Debit' && (
-                          <span className="text-xs font-bold">✓</span>
-                        )}
-                      </span>
-                    </button>
+                        </button>
+                      );
+                    })}
                   </div>
 
                   {/* Toggle Simulasi Hasil Pembayaran */}
@@ -2777,9 +2725,7 @@ export default function App() {
                     {/* Pilih Metode Pembayaran (Mobile Ringkas) */}
                     <div className="space-y-1.5 md:hidden">
                       <label className="flex items-center gap-2 text-xs lg:text-sm font-bold text-[#18211C]">
-                        <span className="w-4 h-4 rounded bg-[#18211C] text-[#FAF4E8] inline-flex items-center justify-center text-[9px]">
-                          ■
-                        </span>
+                        <Wallet className="w-4 h-4 text-[#18211C]" />
                         <span>Pilih Metode Pembayaran</span>
                       </label>
                       <button
@@ -2932,36 +2878,14 @@ export default function App() {
                     {/* Pilih Metode Pembayaran (Khusus iPad & Web Desktop: 4 Kartu Langsung) */}
                     <div className="hidden md:block space-y-2.5 pt-1">
                       <label className="flex items-center gap-2 text-xs md:text-sm font-bold text-[#18211C]">
-                        <span className="w-4 h-4 rounded bg-[#18211C] text-[#FAF4E8] inline-flex items-center justify-center text-[9px]">
-                          ■
-                        </span>
+                        <Wallet className="w-4 h-4 text-[#18211C]" />
                         <span>Pilih Metode Pembayaran</span>
                       </label>
 
                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
-                        {[
-                          {
-                            id: 'Midtrans (VA, E-Wallet, Qris)',
-                            title: 'Midtrans',
-                            desc: 'VA, E-Wallet, QRIS',
-                          },
-                          {
-                            id: 'Transfer Bank',
-                            title: 'Transfer Bank',
-                            desc: 'BCA, BRI, BNI, Mandiri',
-                          },
-                          {
-                            id: 'E-Wallet',
-                            title: 'E-Wallet',
-                            desc: 'DANA, ShopeePay, OVO',
-                          },
-                          {
-                            id: 'Kartu Kredit / Debit',
-                            title: 'Kartu Kredit / Debit',
-                            desc: 'VISA, MasterCard',
-                          },
-                        ].map((method) => {
+                        {PAYMENT_METHODS.map((method) => {
                           const active = bookingForm.paymentMethod === method.id;
+                          const MethodIcon = method.Icon;
                           return (
                             <button
                               key={method.id}
@@ -2976,14 +2900,14 @@ export default function App() {
                               }`}
                             >
                               <div className="flex items-center gap-3 min-w-0">
-                                <div className="w-8 h-8 rounded-lg bg-[#FAF4E8] border border-[#E4D7BE] flex items-center justify-center text-[#1B3B2B] text-xs font-bold shrink-0">
-                                  ⇄
+                                <div className="w-9 h-9 rounded-lg bg-[#FAF4E8] border border-[#E4D7BE] flex items-center justify-center text-[#1B3B2B] shrink-0">
+                                  <MethodIcon className="w-4 h-4" />
                                 </div>
-                                <div className="min-w-0">
+                                <div className="min-w-0 space-y-1">
                                   <div className="text-xs md:text-sm font-bold text-[#18211C] truncate">
                                     {method.title}
                                   </div>
-                                  <div className="text-[11px] md:text-xs text-[#5A625D] truncate">{method.desc}</div>
+                                  {method.logos}
                                 </div>
                               </div>
                               <span
