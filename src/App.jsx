@@ -358,11 +358,11 @@ function WelcomeScreen({ onLogin, onRegister }) {
 
         {/* Lembar putih bawah + tombol aksi */}
         <div className="relative z-30 shrink-0 -mt-5 bg-white rounded-t-[32px] px-8 py-5 md:py-6 shadow-[0_-6px_20px_rgba(0,0,0,0.06)]">
-          <div className="mx-auto w-full max-w-[440px] flex flex-col sm:flex-row gap-3">
+          <div className="mx-auto w-full max-w-[420px] flex flex-col gap-3">
             <button
               type="button"
               onClick={onLogin}
-              className="flex-1 h-12 rounded-full bg-[#1B3B2B] hover:bg-[#132B1F] active:scale-[0.99] text-[#FAF4E8] font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+              className="w-full h-11 rounded-full bg-[#1B3B2B] hover:bg-[#132B1F] active:scale-[0.99] text-[#FAF4E8] font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
             >
               <span>Masuk</span>
               <ArrowRight className="w-4 h-4" />
@@ -370,7 +370,7 @@ function WelcomeScreen({ onLogin, onRegister }) {
             <button
               type="button"
               onClick={onRegister}
-              className="flex-1 h-12 rounded-full bg-white hover:bg-[#FCF9F2] active:scale-[0.99] border border-[#B9B2A0] text-[#18211C] font-semibold text-sm inline-flex items-center justify-center transition-all cursor-pointer"
+              className="w-full h-11 rounded-full bg-white hover:bg-[#FCF9F2] active:scale-[0.99] border border-[#B9B2A0] text-[#18211C] font-semibold text-sm inline-flex items-center justify-center transition-all cursor-pointer"
             >
               Daftar
             </button>
