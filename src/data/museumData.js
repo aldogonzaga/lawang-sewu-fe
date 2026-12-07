@@ -1,3 +1,8 @@
+import gedungAImage from '../assets/gedung-a.png';
+import gedungBImage from '../assets/gedung-b.png';
+import gedungCDImage from '../assets/gedung-cd.png';
+import gedungBTImage from '../assets/gedung-bt.png';
+
 // Data aplikasi Museum Lawang Sewu
 export const TICKET_OPTIONS = [
   {
@@ -39,7 +44,7 @@ export const INITIAL_TICKETS = [
     museum: 'Museum Lawang Sewu',
     date: '27 November 2026',
     time: '08.00 - 16.00 WIB',
-    status: 'Selesai',
+    status: 'Unused',
     price: 25000,
     variant: 'reguler',
     qty: 1,
@@ -48,39 +53,39 @@ export const INITIAL_TICKETS = [
   },
   {
     id: 'TKT-102',
-    code: 'LW-20261010-002',
+    code: 'LW-20261120-002',
     museum: 'Museum Lawang Sewu',
-    date: '10 Oktober 2026',
-    time: '08.00 - 16.00 WIB',
-    status: 'Batal',
+    date: '20 November 2026',
+    time: '07.00 - 16.00 WIB',
+    status: 'Used',
     price: 25000,
-    variant: 'vip',
+    variant: 'reguler',
     qty: 1,
     paymentMethod: 'Transfer Bank',
     locked: true,
   },
   {
     id: 'TKT-103',
-    code: 'LW-20260802-003',
+    code: 'LW-20251118-003',
     museum: 'Museum Lawang Sewu',
-    date: '2 Agustus 2026',
+    date: '18 November 2025',
     time: '08.00 - 16.00 WIB',
     status: 'Expired',
     price: 25000,
-    variant: 'pelajar',
+    variant: 'vip',
     qty: 1,
     paymentMethod: 'QRIS',
     locked: true,
   },
   {
     id: 'TKT-104',
-    code: 'LW-20260714-004',
+    code: 'LW-20251113-004',
     museum: 'Museum Lawang Sewu',
-    date: '14 Juli 2026',
+    date: '13 November 2025',
     time: '08.00 - 16.00 WIB',
     status: 'Expired',
     price: 25000,
-    variant: 'reguler',
+    variant: 'pelajar',
     qty: 1,
     paymentMethod: 'E-Wallet',
     locked: true,
@@ -95,9 +100,7 @@ export const ABOUT_BUILDINGS = {
     detail:
       'Bangunan ikonik dengan menara kembar dan jendela kaca patri yang menggambarkan kemegahan arsitektur Lawang Sewu.',
     tags: ['Kaca patri', 'Tangga megah', 'Menara air'],
-    topBarColor: '#D6C499',
-    bottomBarColor: '#818A6E',
-    hasGalleryInterior: false,
+    image: gedungAImage,
   },
   gedungB: {
     tabLabel: 'Gedung B',
@@ -106,9 +109,7 @@ export const ABOUT_BUILDINGS = {
     detail:
       'Memamerkan koleksi dan cerita tentang perkeretaapian serta perjalanan bangunan dari masa ke masa.',
     tags: ['Koleksi kereta api', 'Foto lama', 'Dokumen'],
-    topBarColor: '#C9B79C',
-    bottomBarColor: '#6D7A63',
-    hasGalleryInterior: true,
+    image: gedungBImage,
   },
   gedungCD: {
     tabLabel: 'Gedung C & D',
@@ -117,9 +118,7 @@ export const ABOUT_BUILDINGS = {
     detail:
       'Lorong panjang dengan deretan pintu tinggi yang cocok untuk berfoto dan menikmati arsitektur kolonial.',
     tags: ['Lorong pintu', 'Spot foto', 'Halaman dalam'],
-    topBarColor: '#D6C499',
-    bottomBarColor: '#818A6E',
-    hasGalleryInterior: false,
+    image: gedungCDImage,
   },
   bawahTanah: {
     tabLabel: 'Ruang Bawah Tanah',
@@ -128,8 +127,6 @@ export const ABOUT_BUILDINGS = {
     detail:
       'Area di bawah gedung yang punya kisah tersendiri. Dibuka sesuai jadwal dan kondisi, tanyakan petugas dulu.',
     tags: ['Dengan pemandu', 'Sesuai jadwal'],
-    topBarColor: '#D6C499',
-    bottomBarColor: '#818A6E',
-    hasGalleryInterior: false,
+    image: gedungBTImage,
   },
 };
