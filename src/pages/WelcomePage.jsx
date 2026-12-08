@@ -7,8 +7,11 @@ export default function WelcomePage({ onLogin, onRegister }) {
   return (
     <>
       {/* ===================== MOBILE (< 768px) ===================== */}
-      <div className="md:hidden relative flex flex-col h-dvh w-full overflow-hidden bg-[#FFF5DC] text-[#18211C]">
-        <div className="relative flex-1 min-h-0">
+      {/* 1. Ganti h-dvh overflow-hidden menjadi min-h-dvh overflow-x-hidden, dan ubah bg utama ke bg-white */}
+      <div className="md:hidden relative flex flex-col min-h-dvh w-full overflow-x-hidden bg-white text-[#18211C]">
+        
+        {/* 2. Pindahkan bg-[#FFF5DC] ke bagian atas dan beri min-h-[68dvh] agar ilustrasi tetap proporsional */}
+        <div className="relative flex-1 min-h-[68dvh] bg-[#FFF5DC] overflow-hidden">
           <TopRightCloudOrnament className="absolute -top-2 -right-4 z-10" />
           <TopRightCloudOrnament className="absolute top-[22%] -left-12 -scale-x-100 opacity-80 z-0" />
 
@@ -20,7 +23,7 @@ export default function WelcomePage({ onLogin, onRegister }) {
             />
           </div>
 
-          <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden">
+          <div className="absolute inset-0 z-10 pointer-events-none">
             <svg viewBox="0 0 400 360" aria-hidden="true" className="absolute right-[-18%] bottom-[6%] w-[100%]">
               <g fill="#C3D8EE">
                 <circle cx="260" cy="150" r="90" />
@@ -46,7 +49,8 @@ export default function WelcomePage({ onLogin, onRegister }) {
           </div>
         </div>
 
-        <div className="relative z-30 -mt-6 bg-white rounded-t-[32px] px-8 pt-7 pb-10 shadow-[0_-6px_20px_rgba(0,0,0,0.06)]">
+        {/* 3. Bagian putih bawah otomatis menyatu hingga ke dasar layar dan ikut memanjang saat di-scroll */}
+        <div className="relative z-30 -mt-8 bg-white rounded-t-[32px] px-8 pt-7 pb-12 shadow-[0_-6px_20px_rgba(0,0,0,0.06)]">
           <div className="mx-auto w-full max-w-[320px] space-y-3">
             <button
               type="button"
