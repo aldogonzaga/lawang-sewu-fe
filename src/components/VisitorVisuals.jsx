@@ -311,7 +311,7 @@ export function PesanTiketIcon({ className = 'w-5 h-5' }) {
 }
 
 export function DashboardHeader({ activeTab, onSelectTab, onLogout, user }) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 
   const navItems = [
     { id: 'beranda', label: 'Beranda' },
@@ -329,7 +329,7 @@ export function DashboardHeader({ activeTab, onSelectTab, onLogout, user }) {
         <button
           type="button"
           onClick={() => {
-            setMobileMenuOpen(false);
+            setAccountMenuOpen(false);
             onSelectTab('beranda');
           }}
           className="text-left cursor-pointer shrink-0"
@@ -357,34 +357,23 @@ export function DashboardHeader({ activeTab, onSelectTab, onLogout, user }) {
           })}
         </nav>
 
-        {/* Tombol Keluar langsung di Desktop */}
-        <button
-          type="button"
-          onClick={onLogout}
-          aria-label="Keluar dari akun"
-          title="Keluar"
-          className="hidden md:flex w-10 h-10 rounded-xl hover:bg-[#EFE4CE] active:scale-95 text-[#18211C] items-center justify-center transition-all cursor-pointer shrink-0"
-        >
-          <LogOut className="w-5 h-5 stroke-[2.2]" />
-        </button>
-
-        {/* Menu 3 Baris Khusus Mobile */}
-        <div className="relative md:hidden shrink-0">
+        {/* Menu 3 Baris Akun (Mobile & Desktop) */}
+        <div className="relative shrink-0">
           <button
             type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            onClick={() => setAccountMenuOpen((prev) => !prev)}
             aria-label="Menu akun"
-            aria-expanded={mobileMenuOpen}
+            aria-expanded={accountMenuOpen}
             className="w-10 h-10 rounded-xl hover:bg-[#EFE4CE] active:scale-95 text-[#18211C] flex items-center justify-center transition-all cursor-pointer"
           >
             <Menu className="w-5 h-5 stroke-[2.2]" />
           </button>
 
-          {mobileMenuOpen && (
+          {accountMenuOpen && (
             <>
               <div
                 className="fixed inset-0 z-40"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => setAccountMenuOpen(false)}
                 aria-hidden="true"
               />
               <div className="absolute right-0 mt-2.5 w-72 rounded-2xl bg-white border border-[#ECE4D4] shadow-[0_12px_30px_rgba(0,0,0,0.16)] p-3.5 z-50">
@@ -407,7 +396,7 @@ export function DashboardHeader({ activeTab, onSelectTab, onLogout, user }) {
                 <button
                   type="button"
                   onClick={() => {
-                    setMobileMenuOpen(false);
+                    setAccountMenuOpen(false);
                     onLogout();
                   }}
                   className="w-full py-2.5 rounded-xl bg-[#FDECEC] hover:bg-[#FADADA] active:scale-[0.99] text-[#C0392B] font-bold text-xs tracking-wide inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
