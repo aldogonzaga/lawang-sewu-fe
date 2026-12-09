@@ -9,8 +9,6 @@ export default function PaymentMethodPage({
   bookingForm,
   setBookingForm,
   totalPrice,
-  simulatePaymentOutcome,
-  setSimulatePaymentOutcome,
   isSubmittingBooking,
   onBack,
   onPay,
@@ -94,32 +92,8 @@ export default function PaymentMethodPage({
           })}
         </div>
 
-        <div className="rounded-xl bg-[#FFFDF9] border border-[#E4D7BE] px-3.5 py-2.5 flex items-center justify-between text-xs">
-          <span className="text-[#4B524E] font-medium">Simulasi Status Bayar:</span>
-          <div className="inline-flex rounded-lg bg-[#EFE4CE] p-0.5">
-            <button
-              type="button"
-              onClick={() => setSimulatePaymentOutcome('success')}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
-                simulatePaymentOutcome === 'success'
-                  ? 'bg-[#1B3B2B] text-[#FAF4E8]'
-                  : 'text-[#4B524E]'
-              }`}
-            >
-              Berhasil
-            </button>
-            <button
-              type="button"
-              onClick={() => setSimulatePaymentOutcome('failed')}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
-                simulatePaymentOutcome === 'failed'
-                  ? 'bg-[#1B3B2B] text-[#FAF4E8]'
-                  : 'text-[#4B524E]'
-              }`}
-            >
-              Gagal
-            </button>
-          </div>
+        <div className="rounded-xl bg-[#FFFDF9] border border-[#E4D7BE] px-3.5 py-2.5 text-xs text-[#4B524E] leading-relaxed">
+          Anda akan diarahkan ke jendela pembayaran <span className="font-semibold text-[#18211C]">Midtrans Snap (QRIS)</span> untuk menyelesaikan transaksi secara aman.
         </div>
 
         <button

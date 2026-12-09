@@ -104,6 +104,11 @@ export const visitorApi = {
   getBookings: (token) => apiRequest('/api/bookings', { token }),
   createBooking: (token, payload) =>
     apiRequest('/api/bookings', { method: 'POST', token, body: payload }),
+  syncPayment: (token, code) =>
+    apiRequest(`/api/bookings/${encodeURIComponent(code)}/sync-payment`, {
+      method: 'POST',
+      token,
+    }),
 };
 
 export const adminApi = {

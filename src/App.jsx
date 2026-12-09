@@ -19,6 +19,7 @@ import PaymentResultPage from './pages/PaymentResultPage';
 import WelcomePage from './pages/WelcomePage';
 import YourTicketPage from './pages/YourTicketPage';
 import { publicApi, tokenStorage, visitorApi } from './utils/api';
+import { loadMidtransSnap } from './utils/midtrans';
 import { isTicketLocked } from './utils/ticketStatus';
 
 const VISITOR_TABS = ['beranda', 'pesan', 'riwayat', 'tentang'];
@@ -105,8 +106,8 @@ export default function App() {
 
   // Alur Pembayaran, Hasil Pembayaran, E-Tiket & Unduhan
   const [showPaymentScreen, setShowPaymentScreen] = useState(false);
-  const [simulatePaymentOutcome, setSimulatePaymentOutcome] = useState('success');
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
+  const [isCheckingPaymentStatus, setIsCheckingPaymentStatus] = useState(false);
   const [paymentResult, setPaymentResult] = useState(null);
   const [showYourTicketScreen, setShowYourTicketScreen] = useState(false);
   const [yourTicketVariant, setYourTicketVariant] = useState('reguler');
@@ -505,6 +506,73 @@ export default function App() {
     });
   };
 
+  const mapBookingToResultStatus = (ticket, fallback = 'pending') => {
+    if (!ticket) return fallback;
+    if (ticket.status === 'Unused' || ticket.status === 'Used') return 'success';
+    if (ticket.status === 'Batal') return 'failed';
+    if (ticket.status === 'Menunggu') return 'pending';
+    return fallback;
+  };
+
+  const applyPaymentSyncResult = (ticket, resultStatus, redirectUrl = '') => {
+    setTickets((prev) => {
+      const exists = prev.some((item) => item.code === ticket.code);
+      return exists ? prev.map((item) => (item.code === ticket.code ? ticket : item)) : [ticket, ...prev];
+    });
+    commitNavigation({
+      activeTab: 'pesan',
+      activeTicketDisplay: ticket,
+      yourTicketVariant: ticket.variant || bookingForm.ticketType,
+      yourTicketLocked: Boolean(ticket.locked),
+      showPaymentScreen: false,
+      paymentResult: {
+        status: resultStatus,
+        ticket,
+        redirectUrl,
+      },
+    });
+  };
+
+  const syncAfterSnapCallback = async (token, createdTicket, fallbackOutcome, redirectUrl = '') => {
+    let latestTicket = createdTicket;
+    try {
+      const synced = await visitorApi.syncPayment(token, createdTicket.code);
+      if (synced?.booking) {
+        latestTicket = synced.booking;
+      }
+    } catch {
+      // Tetap gunakan fallback status bila sinkronisasi sementara gagal
+    }
+    const finalStatus =
+      fallbackOutcome === 'failed'
+        ? 'failed'
+        : mapBookingToResultStatus(latestTicket, fallbackOutcome);
+    applyPaymentSyncResult(latestTicket, finalStatus, redirectUrl);
+  };
+
+  const handleCheckPaymentStatus = async (ticketItem) => {
+    const token = tokenStorage.getVisitor();
+    if (!token || !ticketItem?.code) return;
+    setIsCheckingPaymentStatus(true);
+    try {
+      const res = await visitorApi.syncPayment(token, ticketItem.code);
+      const updated = res?.booking || ticketItem;
+      const nextStatus = mapBookingToResultStatus(updated, 'pending');
+      applyPaymentSyncResult(updated, nextStatus, paymentResult?.redirectUrl || '');
+      if (nextStatus === 'success') {
+        showToast('Pembayaran berhasil dikonfirmasi!');
+      } else if (nextStatus === 'failed') {
+        showToast('Pembayaran dibatalkan atau kedaluwarsa.');
+      } else {
+        showToast('Pembayaran masih menunggu penyelesaian di QRIS.');
+      }
+    } catch (err) {
+      showToast(err.message || 'Gagal memeriksa status pembayaran.');
+    } finally {
+      setIsCheckingPaymentStatus(false);
+    }
+  };
+
   const handleExecutePayment = async () => {
     const token = tokenStorage.getVisitor();
     if (!token) {
@@ -519,21 +587,28 @@ export default function App() {
         date: bookingForm.date,
         qty: bookingForm.qty,
         paymentMethod: bookingForm.paymentMethod,
-        simulateOutcome: simulatePaymentOutcome,
       });
       const createdTicket = res.booking;
       setTickets((prev) => [createdTicket, ...prev]);
-      commitNavigation({
-        activeTab: 'pesan',
-        activeTicketDisplay: createdTicket,
-        yourTicketVariant: createdTicket.variant || bookingForm.ticketType,
-        yourTicketLocked: Boolean(createdTicket.locked),
-        showPaymentScreen: false,
-        paymentResult: {
-          status: simulatePaymentOutcome,
-          ticket: createdTicket,
-        },
-      });
+
+      if (res.snapToken) {
+        const clientKey = import.meta.env.VITE_MIDTRANS_CLIENT_KEY || res.clientKey;
+        try {
+          const snap = await loadMidtransSnap(clientKey, Boolean(res.isProduction));
+          snap.pay(res.snapToken, {
+            onSuccess: () => syncAfterSnapCallback(token, createdTicket, 'success', res.redirectUrl || ''),
+            onPending: () => syncAfterSnapCallback(token, createdTicket, 'pending', res.redirectUrl || ''),
+            onError: () => syncAfterSnapCallback(token, createdTicket, 'failed', res.redirectUrl || ''),
+            onClose: () => syncAfterSnapCallback(token, createdTicket, 'pending', res.redirectUrl || ''),
+          });
+        } catch (snapErr) {
+          showToast(snapErr.message || 'Popup Snap gagal dimuat, gunakan tautan pembayaran.');
+          applyPaymentSyncResult(createdTicket, 'pending', res.redirectUrl || '');
+        }
+      } else {
+        const resultStatus = mapBookingToResultStatus(createdTicket, 'success');
+        applyPaymentSyncResult(createdTicket, resultStatus);
+      }
     } catch (err) {
       showToast(err.message || 'Gagal memproses pemesanan tiket.');
     } finally {
@@ -772,6 +847,8 @@ export default function App() {
                 paymentResult={paymentResult}
                 onDownloadTicket={handleDownloadTicket}
                 onOpenTicketDetail={(ticket) => openYourTicketView(ticket, false)}
+                onCheckStatus={handleCheckPaymentStatus}
+                isCheckingStatus={isCheckingPaymentStatus}
                 onRetryPayment={() =>
                   commitNavigation({
                     activeTab: 'pesan',
@@ -794,8 +871,6 @@ export default function App() {
                 bookingForm={bookingForm}
                 setBookingForm={setBookingForm}
                 totalPrice={totalPrice}
-                simulatePaymentOutcome={simulatePaymentOutcome}
-                setSimulatePaymentOutcome={setSimulatePaymentOutcome}
                 isSubmittingBooking={isSubmittingBooking}
                 onBack={() => commitNavigation({ showPaymentScreen: false })}
                 onPay={handleExecutePayment}

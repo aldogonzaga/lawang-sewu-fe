@@ -6,10 +6,13 @@ export default function PaymentResultPage({
   paymentResult,
   onDownloadTicket,
   onOpenTicketDetail,
+  onCheckStatus,
+  isCheckingStatus,
   onRetryPayment,
   onBackHome,
 }) {
   const isSuccess = paymentResult.status === 'success';
+  const isPending = paymentResult.status === 'pending';
 
   return (
     <div className="relative flex-1 min-h-[700px] md:min-h-[580px] bg-[#FAF4E8] pt-12 md:py-14 pb-0 flex flex-col items-center justify-between md:justify-center text-center overflow-hidden">
@@ -19,6 +22,10 @@ export default function PaymentResultPage({
         {isSuccess ? (
           <div className="w-[72px] h-[72px] md:w-20 md:h-20 rounded-full bg-[#6DBE2F] text-white flex items-center justify-center shadow-md">
             <CheckCircle2 className="w-12 h-12 stroke-[2.6]" />
+          </div>
+        ) : isPending ? (
+          <div className="w-[72px] h-[72px] md:w-20 md:h-20 rounded-full bg-[#E59A24] text-white flex items-center justify-center shadow-md">
+            <Clock className="w-12 h-12 stroke-[2.6]" />
           </div>
         ) : (
           <div className="w-[72px] h-[72px] md:w-20 md:h-20 rounded-full bg-[#DD4B4B] text-white flex items-center justify-center shadow-md">
@@ -31,12 +38,18 @@ export default function PaymentResultPage({
             className="text-[26px] md:text-[32px] font-bold text-[#1B3B2B] leading-tight"
             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
           >
-            {isSuccess ? 'Pemesanan Berhasil!' : 'Pemesanan Gagal!'}
+            {isSuccess
+              ? 'Pemesanan Berhasil!'
+              : isPending
+                ? 'Menunggu Pembayaran'
+                : 'Pemesanan Gagal!'}
           </h2>
           <p className="text-xs md:text-sm text-[#3F3A2E] leading-relaxed max-w-[260px] md:max-w-md mx-auto">
             {isSuccess
               ? 'Tiket Anda telah berhasil dipesan. Silakan unduh QR Code ini untuk masuk ke Museum Lawang Sewu'
-              : 'Terjadi kendala saat proses pembayaran. Silakan coba lagi atau pilih metode pembayaran lainnya.'}
+              : isPending
+                ? 'Pembayaran QRIS Anda belum selesai. Selesaikan pembayaran lalu klik Cek Status Pembayaran.'
+                : 'Terjadi kendala saat proses pembayaran. Silakan coba lagi atau pilih metode pembayaran lainnya.'}
           </p>
         </div>
 
@@ -44,7 +57,9 @@ export default function PaymentResultPage({
           className={`w-full max-w-[290px] md:max-w-md rounded-xl px-3 md:px-4 py-2.5 md:py-3.5 flex items-center gap-3 md:gap-4 text-left border ${
             isSuccess
               ? 'bg-[#FFFDF9] md:bg-[#FAF4E8] border-[#9AA89F] md:border-[#D8CEBC]'
-              : 'bg-[#E4E4E4] border-[#BDBDBD]'
+              : isPending
+                ? 'bg-[#FFFDF9] md:bg-[#FAF4E8] border-[#E5C88B]'
+                : 'bg-[#E4E4E4] border-[#BDBDBD]'
           }`}
         >
           <ResultTicketThumb />
@@ -80,6 +95,37 @@ export default function PaymentResultPage({
             >
               <span>Lihat Detail Pesanan</span>
             </button>
+          </div>
+        ) : isPending ? (
+          <div className="w-full max-w-[250px] md:max-w-md flex flex-col gap-2.5 pt-1">
+            <div className="flex flex-col md:flex-row gap-2.5 md:gap-3">
+              <button
+                type="button"
+                disabled={isCheckingStatus}
+                onClick={() => onCheckStatus?.(paymentResult.ticket)}
+                className="w-full md:flex-1 h-10 md:h-11 rounded-full bg-[#173A2A] hover:bg-[#0F2A1E] text-[#FAF4E8] font-semibold text-xs md:text-sm inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-60"
+              >
+                <RotateCw className={`w-3.5 h-3.5 md:w-4 md:h-4 ${isCheckingStatus ? 'animate-spin' : ''}`} />
+                <span>{isCheckingStatus ? 'Memeriksa...' : 'Cek Status Pembayaran'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onBackHome}
+                className="w-full md:flex-1 h-10 md:h-11 rounded-full bg-[#FFFDF9] hover:bg-[#F5EFE2] border border-[#C9BEAA] text-[#18211C] font-semibold text-xs md:text-sm inline-flex items-center justify-center cursor-pointer"
+              >
+                <span>Kembali ke Beranda</span>
+              </button>
+            </div>
+            {paymentResult.redirectUrl && (
+              <a
+                href={paymentResult.redirectUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-semibold text-[#1B3B2B] underline hover:text-[#0F2A1E]"
+              >
+                Buka Halaman Pembayaran Midtrans
+              </a>
+            )}
           </div>
         ) : (
           <div className="w-full max-w-[250px] md:max-w-md flex flex-col md:flex-row gap-2.5 md:gap-3 pt-1">
