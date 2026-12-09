@@ -87,7 +87,7 @@ export default function BookingPage({
                   <div className="text-[9.5px] font-bold text-[#18211C] leading-tight truncate">
                     E-Wallet
                   </div>
-                  <div className="mt-1 flex items-center gap-1 text-[7.5px] font-extrabold leading-none truncate">
+                  <div className="mt-1 flex items-center gap-x-1 text-[7.5px] font-extrabold leading-none truncate">
                     <span className="text-[#EE4D2D]">ShopeePay</span>
                     <span className="text-[#118EEA]">DANA</span>
                   </div>
