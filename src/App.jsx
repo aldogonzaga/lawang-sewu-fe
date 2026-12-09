@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownCircle, Home, Landmark, Ticket } from 'lucide-react';
+import { Home, Landmark, Ticket } from 'lucide-react';
 import AdminApp from './AdminApp';
 import {
   DashboardHeader,
   DesktopWebFooter,
+  PesanTiketIcon,
   TicketHistoryModal,
 } from './components/VisitorVisuals';
 import { INITIAL_TICKETS, TICKET_OPTIONS } from './data/museumData';
@@ -61,7 +62,7 @@ export default function App() {
 
   // Status autentikasi & navigasi halaman
   const [view, setView] = useState(initialRoute.view); // 'welcome' | 'login' | 'register' | 'dashboard'
-  const [, setActiveUser] = useState({
+  const [activeUser, setActiveUser] = useState({
     name: 'Pengunjung Lawang Sewu',
     email: 'pengunjung@lawangsewu.id',
   });
@@ -718,6 +719,7 @@ export default function App() {
           activeTab={activeTab}
           onSelectTab={(tabId) => resetBookingFlow(tabId)}
           onLogout={handleLogout}
+          user={activeUser}
         />
 
         <div className="flex-1 flex flex-col">
@@ -863,7 +865,7 @@ export default function App() {
               loadVisitorBookings();
             }}
             aria-label="Riwayat Tiket"
-            className="md:hidden fixed right-5 bottom-20 sm:right-[max(1.25rem,calc(50%-200px))] z-30 w-13 h-13 rounded-full bg-[#E3CE9E] hover:bg-[#D9C08B] active:scale-95 text-[#1B3B2B] shadow-lg border border-[#CBB37F] flex items-center justify-center transition-all cursor-pointer"
+            className="md:hidden fixed right-5 bottom-24 sm:right-[max(1.25rem,calc(50%-200px))] z-30 w-13 h-13 rounded-full bg-[#E3CE9E] hover:bg-[#D9C08B] active:scale-95 text-[#1B3B2B] shadow-lg border border-[#CBB37F] flex items-center justify-center transition-all cursor-pointer"
           >
             <Ticket className="w-6 h-6 stroke-[2.2]" />
             <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#1B3B2B] text-[#FAF4E8] text-[10px] font-bold flex items-center justify-center">
@@ -873,40 +875,48 @@ export default function App() {
         )}
 
         {!showYourTicketScreen && !showDownloadedScreen && (
-          <nav className="md:hidden sticky bottom-0 z-30 bg-[#FBF1D9]/95 backdrop-blur-xs border-t border-[#E4D7BE] shadow-[0_-4px_14px_rgba(60,45,20,0.08)] px-4 py-2.5 grid grid-cols-3 items-center">
-            <button
-              type="button"
-              onClick={() => resetBookingFlow('beranda')}
-              className={`flex flex-col items-center gap-1 py-0.5 cursor-pointer transition-colors ${
-                activeTab === 'beranda' ? 'text-[#1B3B2B] font-bold' : 'text-[#5A625D] font-medium'
-              }`}
-            >
-              <Home className="w-5 h-5" fill={activeTab === 'beranda' ? 'currentColor' : 'none'} />
-              <span className="text-[11px]">Beranda</span>
-            </button>
+          <div className="md:hidden sticky bottom-3 z-30 px-4 pb-1 pointer-events-none">
+            <nav className="pointer-events-auto mx-auto max-w-[380px] rounded-full bg-[#FFF7E2]/95 backdrop-blur-xs border border-[#E6DAC0] shadow-[0_6px_20px_rgba(60,45,20,0.14)] px-2 py-1.5 grid grid-cols-3 items-center gap-1">
+              <button
+                type="button"
+                onClick={() => resetBookingFlow('beranda')}
+                className={`flex flex-col items-center gap-0.5 py-1.5 rounded-full cursor-pointer transition-all ${
+                  activeTab === 'beranda'
+                    ? 'bg-[#E5E9DF]/85 text-[#1B3B2B] font-bold'
+                    : 'text-[#5A625D] font-medium'
+                }`}
+              >
+                <Home className="w-5 h-5" fill={activeTab === 'beranda' ? 'currentColor' : 'none'} />
+                <span className="text-[11px]">Beranda</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => resetBookingFlow('pesan')}
-              className={`flex flex-col items-center gap-1 py-0.5 cursor-pointer transition-colors ${
-                activeTab === 'pesan' ? 'text-[#1B3B2B] font-bold' : 'text-[#5A625D] font-medium'
-              }`}
-            >
-              <ArrowDownCircle className="w-5 h-5" />
-              <span className="text-[11px]">Pesan Tiket</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => resetBookingFlow('pesan')}
+                className={`flex flex-col items-center gap-0.5 py-1.5 rounded-full cursor-pointer transition-all ${
+                  activeTab === 'pesan'
+                    ? 'bg-[#E5E9DF]/85 text-[#1B3B2B] font-bold'
+                    : 'text-[#5A625D] font-medium'
+                }`}
+              >
+                <PesanTiketIcon className="w-5 h-5" />
+                <span className="text-[11px]">Pesan Tiket</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => resetBookingFlow('tentang')}
-              className={`flex flex-col items-center gap-1 py-0.5 cursor-pointer transition-colors ${
-                activeTab === 'tentang' ? 'text-[#1B3B2B] font-bold' : 'text-[#5A625D] font-medium'
-              }`}
-            >
-              <Landmark className="w-5 h-5" />
-              <span className="text-[11px]">Tentang Museum</span>
-            </button>
-          </nav>
+              <button
+                type="button"
+                onClick={() => resetBookingFlow('tentang')}
+                className={`flex flex-col items-center gap-0.5 py-1.5 rounded-full cursor-pointer transition-all ${
+                  activeTab === 'tentang'
+                    ? 'bg-[#E5E9DF]/85 text-[#1B3B2B] font-bold'
+                    : 'text-[#5A625D] font-medium'
+                }`}
+              >
+                <Landmark className="w-5 h-5" />
+                <span className="text-[11px]">Tentang Museum</span>
+              </button>
+            </nav>
+          </div>
         )}
 
         <TicketHistoryModal

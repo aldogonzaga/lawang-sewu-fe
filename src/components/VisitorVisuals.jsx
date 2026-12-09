@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ArrowRight,
   Calendar,
@@ -7,7 +7,9 @@ import {
   GraduationCap,
   Lock,
   LogOut,
+  Menu,
   Ticket,
+  User,
   X,
 } from 'lucide-react';
 import heroImage from '../assets/hero.webp';
@@ -285,7 +287,32 @@ export function QrCodeGraphic({ locked = false, label = 'LW-TICKET' }) {
   );
 }
 
-export function DashboardHeader({ activeTab, onSelectTab, onLogout }) {
+export function PesanTiketIcon({ className = 'w-5 h-5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <g transform="rotate(-35 12 12)">
+        <path d="M4 7a1.5 1.5 0 0 1 1.5-1.5h13A1.5 1.5 0 0 1 20 7v2.4a2.2 2.2 0 0 0 0 5.2V17a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17v-2.4a2.2 2.2 0 0 0 0-5.2V7Z" />
+        <circle cx="12" cy="8.7" r="0.65" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="10.9" r="0.65" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="13.1" r="0.65" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="15.3" r="0.65" fill="currentColor" stroke="none" />
+      </g>
+    </svg>
+  );
+}
+
+export function DashboardHeader({ activeTab, onSelectTab, onLogout, user }) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   const navItems = [
     { id: 'beranda', label: 'Beranda' },
     { id: 'pesan', label: 'Pesan Tiket' },
@@ -293,12 +320,18 @@ export function DashboardHeader({ activeTab, onSelectTab, onLogout }) {
     { id: 'tentang', label: 'Tentang Museum' },
   ];
 
+  const displayName = user?.name || user?.username || 'Pengunjung';
+  const displayEmail = user?.email || 'pengunjung@lawangsewu.id';
+
   return (
     <header className="sticky top-0 z-30 bg-[#FBF1D9] md:bg-[#FAF4E8]/95 backdrop-blur-xs border-b border-[#E7DAC0] px-4 md:px-6 lg:px-10 py-3 rounded-b-3xl md:rounded-none shadow-[0_6px_14px_rgba(60,45,20,0.14)] md:shadow-none">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 md:gap-4">
         <button
           type="button"
-          onClick={() => onSelectTab('beranda')}
+          onClick={() => {
+            setMobileMenuOpen(false);
+            onSelectTab('beranda');
+          }}
           className="text-left cursor-pointer shrink-0"
         >
           <MuseumHeaderLogoMobile />
@@ -324,15 +357,68 @@ export function DashboardHeader({ activeTab, onSelectTab, onLogout }) {
           })}
         </nav>
 
+        {/* Tombol Keluar langsung di Desktop */}
         <button
           type="button"
           onClick={onLogout}
           aria-label="Keluar dari akun"
           title="Keluar"
-          className="w-10 h-10 rounded-xl hover:bg-[#EFE4CE] active:scale-95 text-[#18211C] flex items-center justify-center transition-all cursor-pointer shrink-0"
+          className="hidden md:flex w-10 h-10 rounded-xl hover:bg-[#EFE4CE] active:scale-95 text-[#18211C] items-center justify-center transition-all cursor-pointer shrink-0"
         >
           <LogOut className="w-5 h-5 stroke-[2.2]" />
         </button>
+
+        {/* Menu 3 Baris Khusus Mobile */}
+        <div className="relative md:hidden shrink-0">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label="Menu akun"
+            aria-expanded={mobileMenuOpen}
+            className="w-10 h-10 rounded-xl hover:bg-[#EFE4CE] active:scale-95 text-[#18211C] flex items-center justify-center transition-all cursor-pointer"
+          >
+            <Menu className="w-5 h-5 stroke-[2.2]" />
+          </button>
+
+          {mobileMenuOpen && (
+            <>
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-hidden="true"
+              />
+              <div className="absolute right-0 mt-2.5 w-72 rounded-2xl bg-white border border-[#ECE4D4] shadow-[0_12px_30px_rgba(0,0,0,0.16)] p-3.5 z-50">
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1.5 right-3.5 w-3 h-3 bg-white border-l border-t border-[#ECE4D4] rotate-45"
+                />
+                <div className="rounded-xl bg-[#17382A] px-3.5 py-3 flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-full bg-[#DDD0AE] text-[#17382A] flex items-center justify-center shrink-0">
+                    <User className="w-6 h-6 stroke-[2]" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-white truncate">{displayName}</div>
+                    <div className="text-xs text-[#D3DDD6] truncate">{displayEmail}</div>
+                  </div>
+                </div>
+
+                <div className="my-3 border-t border-[#E6E1D6]" />
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onLogout();
+                  }}
+                  className="w-full py-2.5 rounded-xl bg-[#FDECEC] hover:bg-[#FADADA] active:scale-[0.99] text-[#C0392B] font-bold text-xs tracking-wide inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4 stroke-[2.2]" />
+                  <span>LOG OUT</span>
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );
