@@ -98,7 +98,7 @@ export default function App() {
   // Form Pemesanan Tiket
   const [bookingForm, setBookingForm] = useState(() => ({
     date: new Date().toISOString().slice(0, 10),
-    paymentMethod: 'E-Wallet',
+    paymentMethod: 'Midtrans (QRIS)',
     ticketType: 'reguler',
     qty: 1,
   }));

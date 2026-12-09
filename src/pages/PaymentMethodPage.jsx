@@ -58,7 +58,7 @@ export default function PaymentMethodPage({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 pt-1">
+        <div className="grid grid-cols-1 gap-3 md:gap-4 pt-1">
           {PAYMENT_METHODS.map((method) => {
             const active = bookingForm.paymentMethod === method.id;
             const MethodIcon = method.Icon;

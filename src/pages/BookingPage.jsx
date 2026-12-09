@@ -80,53 +80,15 @@ export default function BookingPage({
             <button
               type="button"
               onClick={onOpenPaymentScreen}
-              className="w-full rounded-xl bg-[#FFFDF9] hover:bg-[#FCF9F2] border border-[#C8C0AE] px-2.5 py-2 flex items-center justify-between gap-2 text-left transition-all cursor-pointer"
+              className="w-full rounded-xl bg-[#FFFDF9] hover:bg-[#FCF9F2] border border-[#C8C0AE] px-3 py-2.5 flex items-center justify-between gap-2 text-left transition-all cursor-pointer"
             >
-              <div className="grid grid-cols-4 items-center flex-1 min-w-0 divide-x divide-[#E3DAC8] pr-1.5">
-                <div className="pr-1.5 min-w-0">
-                  <div className="text-[9.5px] font-bold text-[#18211C] leading-tight truncate">
-                    E-Wallet
-                  </div>
-                  <div className="mt-1 flex items-center gap-1 text-[7.5px] font-extrabold leading-none truncate">
-                    <span className="text-[#EE4D2D]">ShopeePay</span>
-                    <span className="text-[#118EEA]">DANA</span>
-                  </div>
-                </div>
-
-                <div className="px-1.5 min-w-0">
-                  <div className="text-[8.5px] font-bold text-[#18211C] leading-tight truncate">
-                    Kartu Kredit / Debit
-                  </div>
-                  <div className="mt-1 flex items-center gap-1 leading-none">
-                    <span className="text-[8.5px] font-black italic text-[#1A1F71] tracking-tighter">
-                      VISA
-                    </span>
-                    <span className="inline-flex items-center shrink-0">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#EB001B] inline-block" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#F79E1B] -ml-1 inline-block opacity-90" />
-                    </span>
-                  </div>
-                </div>
-
-                <div className="px-1.5 min-w-0">
-                  <div className="text-[9px] font-bold text-[#18211C] leading-tight truncate">
-                    Transfer Bank
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[7px] font-extrabold leading-none">
-                    <span className="text-[#005CA8]">BCA</span>
-                    <span className="text-[#003D79]">mandiri</span>
-                    <span className="text-[#E05A2B]">BNI</span>
-                  </div>
-                </div>
-
-                <div className="pl-1.5 min-w-0">
-                  <div className="text-[9.5px] font-bold text-[#18211C] leading-tight truncate">
-                    Qris
-                  </div>
-                  <div className="mt-1 inline-flex items-center px-1 py-0.5 border border-[#18211C] rounded-[2px] text-[7px] font-black tracking-tighter text-[#18211C] leading-none">
-                    QRIS
-                  </div>
-                </div>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="inline-flex items-center px-1.5 py-0.5 border border-[#18211C] rounded text-[9px] font-black tracking-tighter text-[#18211C] leading-none shrink-0">
+                  QRIS
+                </span>
+                <span className="text-xs font-bold text-[#18211C] truncate">
+                  Midtrans (QRIS)
+                </span>
               </div>
 
               <span className="px-4 py-1.5 rounded-lg border border-[#A8A08E] bg-white text-[11px] font-bold text-[#18211C] tracking-wide shrink-0">
@@ -226,7 +188,7 @@ export default function BookingPage({
               <span>Pilih Metode Pembayaran</span>
             </label>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 gap-2.5">
               {PAYMENT_METHODS.map((method) => {
                 const active = bookingForm.paymentMethod === method.id;
                 const MethodIcon = method.Icon;
