@@ -26,24 +26,33 @@ const VISITOR_TABS = ['beranda', 'pesan', 'riwayat', 'tentang'];
 
 function getInitialRouteFromHash() {
   if (typeof window === 'undefined') {
-    return { adminMode: false, view: 'welcome', activeTab: 'beranda' };
+    return { adminMode: false, view: 'dashboard', activeTab: 'beranda' };
   }
+
   const h = window.location.hash;
+  const hasVisitorSession = Boolean(tokenStorage.getVisitor());
+
   if (h === '#admin' || h.startsWith('#admin/')) {
     return { adminMode: true, view: 'login', activeTab: 'beranda' };
   }
   if (h === '#login') return { adminMode: false, view: 'login', activeTab: 'beranda' };
   if (h === '#register') return { adminMode: false, view: 'register', activeTab: 'beranda' };
+
   const tab = h.replace(/^#/, '');
   if (VISITOR_TABS.includes(tab)) {
-    return { adminMode: false, view: 'welcome', activeTab: tab };
+    if (tab === 'pesan' && !hasVisitorSession) {
+      return { adminMode: false, view: 'login', activeTab: 'beranda' };
+    }
+    return { adminMode: false, view: 'dashboard', activeTab: tab };
   }
-  return { adminMode: false, view: 'welcome', activeTab: 'beranda' };
+
+  // Empty URL or old #welcome URL: show the public home page.
+  return { adminMode: false, view: 'dashboard', activeTab: 'beranda' };
 }
 
 function getHashForNav(nav) {
   if (nav.adminMode) return '#admin';
-  if (nav.view === 'welcome') return '#welcome';
+  if (nav.view === 'welcome') return '#beranda';
   if (nav.view === 'login') return '#login';
   if (nav.view === 'register') return '#register';
   if (nav.showDownloadedScreen) return '#tiket-diunduh';
@@ -386,6 +395,35 @@ export default function App() {
     setTimeout(() => {
       setSuccessToast('');
     }, 3000);
+  };
+
+  const handleVisitorTab = (tab) => {
+    if (!tokenStorage.getVisitor() && (tab === 'pesan' || tab === 'riwayat')) {
+      setErrorMessage('');
+      commitNavigation({
+        view: 'login',
+        activeTab: 'beranda',
+        showPaymentScreen: false,
+        paymentResult: null,
+      });
+      return;
+    }
+
+    resetBookingFlow(tab);
+  };
+
+  const handleStartBooking = (ticketId = null) => {
+    if (!tokenStorage.getVisitor()) {
+      setErrorMessage('');
+      commitNavigation({ view: 'login', activeTab: 'beranda' });
+      return;
+    }
+
+    if (ticketId) {
+      setBookingForm((prev) => ({ ...prev, ticketType: ticketId }));
+    }
+
+    resetBookingFlow('pesan');
   };
 
   const resetBookingFlow = (targetTab = 'beranda', { replace = false } = {}) => {
@@ -745,7 +783,7 @@ export default function App() {
       <AuthPage
         mode={view}
         onSwitchMode={(nextMode) => commitNavigation({ view: nextMode })}
-        onBackToWelcome={() => commitNavigation({ view: 'welcome' })}
+        onBackToWelcome={() => commitNavigation({ view: 'dashboard', activeTab: 'beranda' })}
         onOpenAdmin={() => commitNavigation({ adminMode: true })}
         loginData={loginData}
         setLoginData={setLoginData}
@@ -792,10 +830,15 @@ export default function App() {
       <div className="w-full max-w-[440px] md:max-w-none min-h-screen sm:min-h-[840px] md:min-h-screen bg-[#FAF4E8] sm:rounded-[28px] md:rounded-none sm:shadow-[0_20px_50px_rgba(27,59,43,0.14)] md:shadow-none sm:border sm:border-[#E4D7BE] md:border-none flex flex-col justify-between relative overflow-x-clip">
         <DashboardHeader
           activeTab={activeTab}
-          onSelectTab={(tabId) => resetBookingFlow(tabId)}
+          onSelectTab={handleVisitorTab}
           onLogout={handleLogout}
           user={activeUser}
+          isLoggedIn={Boolean(tokenStorage.getVisitor())}
+          onLogin={() => commitNavigation({ view: 'login' })}
+          onRegister={() => commitNavigation({ view: 'register' })}
         />
+
+
 
         <div className="flex-1 flex flex-col">
           {showDownloadedScreen && (
@@ -820,21 +863,8 @@ export default function App() {
               onDismissBanner={() => setShowMaintenanceBanner(false)}
               ticketOptions={ticketOptions}
               onOpenAbout={() => commitNavigation({ activeTab: 'tentang' })}
-              onStartBooking={() =>
-                commitNavigation({
-                  activeTab: 'pesan',
-                  paymentResult: null,
-                  showPaymentScreen: false,
-                })
-              }
-              onSelectTicketOption={(ticketId) => {
-                setBookingForm((prev) => ({ ...prev, ticketType: ticketId }));
-                commitNavigation({
-                  activeTab: 'pesan',
-                  paymentResult: null,
-                  showPaymentScreen: false,
-                });
-              }}
+              onStartBooking={() => handleStartBooking()}
+              onSelectTicketOption={(ticketId) => handleStartBooking(ticketId)}
             />
           )}
 
@@ -955,11 +985,10 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => resetBookingFlow('beranda')}
-                className={`flex flex-col items-center gap-0.5 py-1.5 rounded-full cursor-pointer transition-all ${
-                  activeTab === 'beranda'
-                    ? 'bg-[#E5E9DF]/85 text-[#1B3B2B] font-bold'
-                    : 'text-[#5A625D] font-medium'
-                }`}
+                className={`flex flex-col items-center gap-0.5 py-1.5 rounded-full cursor-pointer transition-all ${activeTab === 'beranda'
+                  ? 'bg-[#E5E9DF]/85 text-[#1B3B2B] font-bold'
+                  : 'text-[#5A625D] font-medium'
+                  }`}
               >
                 <Home className="w-5 h-5" fill={activeTab === 'beranda' ? 'currentColor' : 'none'} />
                 <span className="text-[11px]">Beranda</span>
@@ -968,11 +997,10 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => resetBookingFlow('pesan')}
-                className={`flex flex-col items-center gap-0.5 py-1.5 rounded-full cursor-pointer transition-all ${
-                  activeTab === 'pesan'
-                    ? 'bg-[#E5E9DF]/85 text-[#1B3B2B] font-bold'
-                    : 'text-[#5A625D] font-medium'
-                }`}
+                className={`flex flex-col items-center gap-0.5 py-1.5 rounded-full cursor-pointer transition-all ${activeTab === 'pesan'
+                  ? 'bg-[#E5E9DF]/85 text-[#1B3B2B] font-bold'
+                  : 'text-[#5A625D] font-medium'
+                  }`}
               >
                 <PesanTiketIcon className="w-5 h-5" />
                 <span className="text-[11px]">Pesan Tiket</span>
@@ -981,11 +1009,10 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => resetBookingFlow('tentang')}
-                className={`flex flex-col items-center gap-0.5 py-1.5 rounded-full cursor-pointer transition-all ${
-                  activeTab === 'tentang'
-                    ? 'bg-[#E5E9DF]/85 text-[#1B3B2B] font-bold'
-                    : 'text-[#5A625D] font-medium'
-                }`}
+                className={`flex flex-col items-center gap-0.5 py-1.5 rounded-full cursor-pointer transition-all ${activeTab === 'tentang'
+                  ? 'bg-[#E5E9DF]/85 text-[#1B3B2B] font-bold'
+                  : 'text-[#5A625D] font-medium'
+                  }`}
               >
                 <Landmark className="w-5 h-5" />
                 <span className="text-[11px]">Tentang Museum</span>

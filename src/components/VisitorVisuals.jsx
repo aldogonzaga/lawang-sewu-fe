@@ -298,7 +298,16 @@ export function PesanTiketIcon({ className = 'w-5 h-5' }) {
   );
 }
 
-export function DashboardHeader({ activeTab, onSelectTab, onLogout, user }) {
+export function DashboardHeader({
+  activeTab,
+  onSelectTab,
+  onLogout,
+  user,
+  isLoggedIn,
+  onLogin,
+  onRegister, 
+}) {
+
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 
   const navItems = [
@@ -346,59 +355,79 @@ export function DashboardHeader({ activeTab, onSelectTab, onLogout, user }) {
 
         {/* Menu 3 Baris Akun (Mobile & Desktop) */}
         <div className="relative shrink-0">
-          <button
-            type="button"
-            onClick={() => setAccountMenuOpen((prev) => !prev)}
-            aria-label="Menu akun"
-            aria-expanded={accountMenuOpen}
-            className="w-10 h-10 rounded-xl hover:bg-[#EFE4CE] active:scale-95 text-[#18211C] flex items-center justify-center transition-all cursor-pointer"
-          >
-            <Menu className="w-5 h-5 stroke-[2.2]" />
-          </button>
+  {!isLoggedIn ? (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={onLogin}
+        className="h-9 px-4 rounded-full bg-[#1B3B2B] text-[#FAF4E8] text-xs font-semibold"
+      >
+        Masuk
+      </button>
 
-          {accountMenuOpen && (
-            <>
-              <div
-                className="fixed inset-0 z-40"
-                onClick={() => setAccountMenuOpen(false)}
-                aria-hidden="true"
-              />
-              <div className="absolute right-0 mt-2.5 w-72 rounded-2xl bg-white border border-[#ECE4D4] shadow-[0_12px_30px_rgba(0,0,0,0.16)] p-3.5 z-50">
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-1.5 right-3.5 w-3 h-3 bg-white border-l border-t border-[#ECE4D4] rotate-45"
-                />
-                <div className="rounded-xl bg-[#17382A] px-3.5 py-3 flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-full bg-[#DDD0AE] text-[#17382A] flex items-center justify-center shrink-0">
-                    <User className="w-6 h-6 stroke-[2]" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-sm font-bold text-white truncate">{displayName}</div>
-                    <div className="text-xs text-[#D3DDD6] truncate">{displayEmail}</div>
-                  </div>
-                </div>
+      <button
+        type="button"
+        onClick={onRegister}
+        className="h-9 px-4 rounded-full border border-[#B9B2A0] bg-white text-[#18211C] text-xs font-semibold"
+      >
+        Daftar
+      </button>
+    </div>
+  ) : (
+    <>
+      <button
+        type="button"
+        onClick={() => setAccountMenuOpen((prev) => !prev)}
+        aria-label="Menu akun"
+        aria-expanded={accountMenuOpen}
+        className="w-10 h-10 rounded-xl hover:bg-[#EFE4CE] active:scale-95 text-[#18211C] flex items-center justify-center"
+      >
+        <Menu className="w-5 h-5" />
+      </button>
 
-                <div className="my-3 border-t border-[#E6E1D6]" />
+      {accountMenuOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-40"
+            onClick={() => setAccountMenuOpen(false)}
+            aria-hidden="true"
+          />
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAccountMenuOpen(false);
-                    onLogout();
-                  }}
-                  className="w-full py-2.5 rounded-xl bg-[#FDECEC] hover:bg-[#FADADA] active:scale-[0.99] text-[#C0392B] font-bold text-xs tracking-wide inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
-                >
-                  <LogOut className="w-4 h-4 stroke-[2.2]" />
-                  <span>LOG OUT</span>
-                </button>
+          <div className="absolute right-0 mt-2.5 w-72 rounded-2xl bg-white border border-[#ECE4D4] shadow-lg p-3.5 z-50">
+            <div className="rounded-xl bg-[#17382A] px-3.5 py-3 flex items-center gap-3">
+              <div className="w-11 h-11 rounded-full bg-[#DDD0AE] text-[#17382A] flex items-center justify-center">
+                <User className="w-6 h-6" />
               </div>
-            </>
-          )}
-        </div>
+
+              <div className="min-w-0">
+                <div className="text-sm font-bold text-white truncate">
+                  {displayName}
+                </div>
+                <div className="text-xs text-[#D3DDD6] truncate">
+                  {displayEmail}
+                </div>
+              </div>
+            </div>
+
+            <div className="my-3 border-t border-[#E6E1D6]" />
+
+            <button
+              type="button"
+              onClick={onLogout}
+              className="w-full py-2.5 rounded-xl bg-[#FDECEC] text-[#C0392B] font-bold text-xs"
+            >
+              LOG OUT
+            </button>
+          </div>
+        </>
+      )}
+    </>
+  )}
+</div>
       </div>
     </header>
   );
-}
+} 
 
 export function DesktopWebFooter({ flush = false }) {
   return (
