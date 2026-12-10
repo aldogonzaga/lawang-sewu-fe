@@ -425,7 +425,6 @@ function AdminLogin({ onLogin, onBack }) {
                   <ArrowRight className="w-4 h-4" />
                 </button>
 
-                <div className="text-center text-xs text-[#6C736F] py-0.5">atau</div>
               </form>
             </div>
           </div>
