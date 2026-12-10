@@ -49,8 +49,8 @@ export default function YourTicketPage({
 
           <div
             className={`absolute top-0 right-3 md:right-6 w-[74px] md:w-[88px] pt-2.5 md:pt-3.5 pb-5 md:pb-6 text-center shadow-md border-x border-t ${yourTicketVariant === 'vip'
-                ? 'bg-[#173325] border-[#C9A24D] text-[#F3D384]'
-                : 'bg-[#1B4332] border-[#2E5843] text-[#FAF4E8]'
+              ? 'bg-[#173325] border-[#C9A24D] text-[#F3D384]'
+              : 'bg-[#1B4332] border-[#2E5843] text-[#FAF4E8]'
               }`}
             style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%)' }}
           >
@@ -101,11 +101,13 @@ export default function YourTicketPage({
               <div className="mt-3 text-center">
                 <span
                   className={`inline-flex items-center px-5 py-0.5 md:py-1 rounded-full text-[11px] md:text-xs font-bold ${yourTicketLocked
-                      ? 'bg-[#E0231B] text-white'
-                      : 'bg-[#EADFC4] text-[#4A412B]'
+                    ? 'bg-[#E0231B] text-white'
+                    : 'bg-[#EADFC4] text-[#4A412B]'
                     }`}
                 >
-                  {yourTicketLocked ? '5 / 5' : '1 / 5'}
+                  {yourTicketLocked
+                    ? `${activeTicketDisplay?.qty || 1} / ${activeTicketDisplay?.qty || 1}`
+                    : `1 / ${activeTicketDisplay?.qty || 1}`}
                 </span>
               </div>
             </div>
