@@ -69,8 +69,7 @@ export default function AuthPage({
               type="button"
               onClick={() => {
                 setErrorMessage('');
-                if (isRegister) onSwitchMode('login');
-                else onBackToWelcome();
+                onBackToWelcome();
               }}
               className="inline-flex items-center gap-1.5 text-sm font-medium text-[#18211C] hover:text-[#1B3B2B] cursor-pointer"
             >
@@ -84,8 +83,7 @@ export default function AuthPage({
               type="button"
               onClick={() => {
                 setErrorMessage('');
-                if (isRegister) onSwitchMode('login');
-                else onBackToWelcome();
+                onBackToWelcome();
               }}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#18211C] hover:text-[#1B3B2B] px-3 py-1.5 rounded-lg hover:bg-[#EFE4CE]/60 cursor-pointer"
             >
@@ -217,7 +215,7 @@ export default function AuthPage({
                       type="button"
                       onClick={() => {
                         setErrorMessage('');
-                        onSwitchMode('register');
+                        onBackToWelcome();
                       }}
                       className="font-bold text-[#1B3B2B] hover:underline cursor-pointer"
                     >
