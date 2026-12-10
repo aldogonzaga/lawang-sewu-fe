@@ -16,6 +16,7 @@ import heroImage from '../assets/hero.webp';
 import museumLogo from '../assets/museum-logo.png';
 import { formatRupiah } from '../utils/format';
 import { isTicketLocked, ticketStatusMeta } from '../utils/ticketStatus';
+import { QRCodeSVG } from 'qrcode.react';
 
 export function MuseumHeaderLogoMobile() {
   return (
@@ -142,9 +143,8 @@ export function TicketHistoryRow({ item, onOpen }) {
           onOpen(item);
         }
       }}
-      className={`relative rounded-xl border px-2.5 py-3 md:px-5 md:py-4 flex items-center gap-1.5 md:gap-4 lg:gap-5 shadow-[0_2px_5px_rgba(0,0,0,0.22)] hover:shadow-[0_3px_9px_rgba(0,0,0,0.28)] transition-shadow cursor-pointer ${
-        isVip ? 'border-[#E0C25A] bg-[#FBF0C9]' : 'border-[#8C8C8C] bg-white'
-      }`}
+      className={`relative rounded-xl border px-2.5 py-3 md:px-5 md:py-4 flex items-center gap-1.5 md:gap-4 lg:gap-5 shadow-[0_2px_5px_rgba(0,0,0,0.22)] hover:shadow-[0_3px_9px_rgba(0,0,0,0.28)] transition-shadow cursor-pointer ${isVip ? 'border-[#E0C25A] bg-[#FBF0C9]' : 'border-[#8C8C8C] bg-white'
+        }`}
     >
       <img
         src={heroImage}
@@ -154,9 +154,8 @@ export function TicketHistoryRow({ item, onOpen }) {
       <div className="flex-1 min-w-0 space-y-1">
         <div className="flex items-start gap-1.5 text-[10px] md:text-sm lg:text-base font-bold text-[#18211C] leading-tight">
           <TypeIcon
-            className={`w-3 h-3 md:w-4 md:h-4 shrink-0 mt-px ${
-              isVip ? 'text-[#D9A91F] fill-[#F3D36B]' : 'text-[#18211C]'
-            }`}
+            className={`w-3 h-3 md:w-4 md:h-4 shrink-0 mt-px ${isVip ? 'text-[#D9A91F] fill-[#F3D36B]' : 'text-[#18211C]'
+              }`}
             aria-label={isVip ? 'Tiket VIP' : item.variant === 'pelajar' ? 'Tiket Pelajar' : 'Tiket Reguler'}
           />
           <span>{item.museum}</span>
@@ -197,9 +196,8 @@ export function HistoryPagination({ page, totalPages, onChange }) {
           key={pageNum}
           type="button"
           onClick={() => onChange(Math.min(totalPages, Math.max(1, pageNum)))}
-          className={`w-7 h-7 md:w-9 md:h-9 rounded-md md:rounded-lg text-xs md:text-sm font-semibold text-[#4B4B4B] border border-[#A39A84] shadow-[0_2px_3px_rgba(0,0,0,0.28)] cursor-pointer ${
-            page === pageNum ? 'bg-[#D9CDAE]' : 'bg-[#F6EBCF]'
-          }`}
+          className={`w-7 h-7 md:w-9 md:h-9 rounded-md md:rounded-lg text-xs md:text-sm font-semibold text-[#4B4B4B] border border-[#A39A84] shadow-[0_2px_3px_rgba(0,0,0,0.28)] cursor-pointer ${page === pageNum ? 'bg-[#D9CDAE]' : 'bg-[#F6EBCF]'
+            }`}
         >
           {pageNum}
         </button>
@@ -228,25 +226,25 @@ export function ResultTicketThumb() {
   );
 }
 
-function buildQrMatrix(seedText, size = 25) {
-  let seed = 0;
-  for (let i = 0; i < seedText.length; i += 1) {
-    seed = (seed * 31 + seedText.charCodeAt(i)) >>> 0;
-  }
-  const rand = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  const inFinder = (r, c) =>
-    (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
-  const cells = [];
-  for (let r = 0; r < size; r += 1) {
-    for (let c = 0; c < size; c += 1) {
-      if (!inFinder(r, c) && rand() > 0.52) cells.push([r, c]);
-    }
-  }
-  return { size, cells };
-}
+// function buildQrMatrix(seedText, size = 25) {
+//   let seed = 0;
+//   for (let i = 0; i < seedText.length; i += 1) {
+//     seed = (seed * 31 + seedText.charCodeAt(i)) >>> 0;
+//   }
+//   const rand = () => {
+//     seed = (seed * 1664525 + 1013904223) >>> 0;
+//     return seed / 4294967296;
+//   };
+//   const inFinder = (r, c) =>
+//     (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
+//   const cells = [];
+//   for (let r = 0; r < size; r += 1) {
+//     for (let c = 0; c < size; c += 1) {
+//       if (!inFinder(r, c) && rand() > 0.52) cells.push([r, c]);
+//     }
+//   }
+//   return { size, cells };
+// }
 
 export function QrCodeGraphic({ locked = false, label = 'LW-TICKET' }) {
   const { size, cells } = useMemo(() => buildQrMatrix(label), [label]);
@@ -255,26 +253,16 @@ export function QrCodeGraphic({ locked = false, label = 'LW-TICKET' }) {
     [0, size - 7],
     [size - 7, 0],
   ];
+
+
   return (
     <div className="relative mx-auto w-[168px] h-[168px] rounded-2xl bg-white border border-[#E4D7BE] p-3 shadow-[0_6px_18px_rgba(27,59,43,0.12)] overflow-hidden">
-      <svg
-        viewBox={`-1 -1 ${size + 2} ${size + 2}`}
-        className={`w-full h-full transition-all ${locked ? 'blur-[4px] opacity-70' : ''}`}
-        shapeRendering="crispEdges"
-        role="img"
-        aria-label={locked ? 'QR Code terkunci' : 'QR Code tiket'}
-      >
-        {cells.map(([r, c]) => (
-          <rect key={`${r}-${c}`} x={c} y={r} width="1" height="1" fill="#111" />
-        ))}
-        {finders.map(([r, c]) => (
-          <g key={`f-${r}-${c}`}>
-            <rect x={c} y={r} width="7" height="7" fill="#111" />
-            <rect x={c + 1} y={r + 1} width="5" height="5" fill="#fff" />
-            <rect x={c + 2} y={r + 2} width="3" height="3" fill="#111" />
-          </g>
-        ))}
-      </svg>
+      <QRCodeSVG
+        value={label}
+        size={144}
+        level="M"
+        className={locked ? 'blur-[4px] opacity-70' : ''}
+      />
 
       {locked && (
         <div className="absolute inset-0 flex flex-col items-center justify-center px-2 text-center bg-white/20">
@@ -345,11 +333,10 @@ export function DashboardHeader({ activeTab, onSelectTab, onLogout, user }) {
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className={`px-3.5 lg:px-4 py-2 rounded-full text-xs lg:text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                  isActive
+                className={`px-3.5 lg:px-4 py-2 rounded-full text-xs lg:text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer ${isActive
                     ? 'bg-[#1B3B2B] text-[#FAF4E8] shadow-2xs'
                     : 'text-[#3F4541] hover:bg-[#EFE4CE] hover:text-[#18211C]'
-                }`}
+                  }`}
               >
                 {item.label}
               </button>

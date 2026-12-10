@@ -4,6 +4,7 @@ import loginHeroBackground from './assets/login-hero-bg.png';
 import museumLogo from './assets/museum-logo.png';
 import { TopRightCloudOrnament, LoginCloudCornerWeb } from './Ornaments';
 import { adminApi, tokenStorage } from './utils/api';
+import QrCameraScanner from './components/QrCameraScanner';
 import {
   AlertTriangle,
   ArrowRight,
@@ -1206,6 +1207,7 @@ function PseudoQr({ seed = 'LW' }) {
 
 function ScanPage({ bookings, setBookings, token, onRefresh }) {
   const [manual, setManual] = useState('');
+  const [scannerSession, setScannerSession] = useState(0);
   const [result, setResult] = useState(null); // { ok, booking?, reason? }
   const [scanning, setScanning] = useState(false);
 
@@ -1237,6 +1239,7 @@ function ScanPage({ bookings, setBookings, token, onRefresh }) {
   const reset = () => {
     setResult(null);
     setManual('');
+    setScannerSession((session) => session + 1);
   };
 
   const valid = result?.ok ? result.booking : null;
