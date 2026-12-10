@@ -12,6 +12,10 @@ export default function YourTicketPage({
   onBack,
   onDownload,
 }) {
+  
+  const scannedQty = activeTicketDisplay?.scanned_qty ?? 0;
+  const totalQty = activeTicketDisplay?.qty ?? 1;
+  const displayScannedQty = scannedQty > 0 ? scannedQty : 0;
   return (
     <div className="relative bg-[#F7EEDB] md:bg-[#FAF4E8] min-h-[760px] md:min-h-0 md:py-8 lg:py-12 md:px-6 lg:px-10 overflow-hidden">
       <div className="relative max-w-[440px] md:max-w-4xl mx-auto min-h-[760px] md:min-h-0 flex flex-col md:rounded-3xl md:overflow-hidden md:border md:border-[#E4D7BE] md:shadow-xl md:bg-[#FBF3E1]">
@@ -105,9 +109,7 @@ export default function YourTicketPage({
                     : 'bg-[#EADFC4] text-[#4A412B]'
                     }`}
                 >
-                  {yourTicketLocked
-                    ? `${activeTicketDisplay?.qty || 1} / ${activeTicketDisplay?.qty || 1}`
-                    : `1 / ${activeTicketDisplay?.qty || 1}`}
+                  {`${displayScannedQty} / ${totalQty}`}
                 </span>
               </div>
             </div>
