@@ -99,14 +99,15 @@ export default function AboutPage({
                     Jl. Pemuda No. 148, Semarang, Jawa Tengah
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={onShowLocationToast}
-                  className="w-full md:w-auto shrink-0 py-2 px-4 bg-[#E6E8E5] md:bg-[#FAF4E8] hover:bg-[#DCE0DB] border-t md:border border-[#8E968E] md:border-[#D8CEBC] md:rounded-xl md:py-2.5 text-xs md:text-sm font-bold text-[#18211C] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=Museum+Lawang+Sewu%2C+Jl.+Pemuda+No.+148%2C+Semarang%2C+Jawa+Tengah"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full md:w-auto shrink-0 py-2 px-4 bg-[#E6E8E5] md:bg-[#FAF4E8] hover:bg-[#DCE0DB] border-t md:border border-[#8E968E] md:border-[#D8CEBC] md:rounded-xl md:py-2.5 text-sm font-semibold text-[#18211C] inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Lihat Lokasi</span>
                   <ArrowRight className="w-4 h-4" />
-                </button>
+                </a>
               </div>
             </div>
 
@@ -126,11 +127,10 @@ export default function AboutPage({
                       key={key}
                       type="button"
                       onClick={() => setAboutBuildingKey(key)}
-                      className={`px-3.5 md:px-4 lg:px-5 py-1.5 md:py-2 rounded-full text-[11px] md:text-xs lg:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                        active
+                      className={`px-3.5 md:px-4 lg:px-5 py-1.5 md:py-2 rounded-full text-[11px] md:text-xs lg:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${active
                           ? 'bg-[#1B3B2B] text-[#FAF4E8] shadow-2xs'
                           : 'bg-[#FFFDF9] text-[#2B312E] border border-[#DDD2BE] hover:bg-[#F5EFE2]'
-                      }`}
+                        }`}
                     >
                       {item.tabLabel}
                     </button>
