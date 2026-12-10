@@ -247,12 +247,12 @@ export function ResultTicketThumb() {
 // }
 
 export function QrCodeGraphic({ locked = false, label = 'LW-TICKET' }) {
-  const { size, cells } = useMemo(() => buildQrMatrix(label), [label]);
-  const finders = [
-    [0, 0],
-    [0, size - 7],
-    [size - 7, 0],
-  ];
+  // const { size, cells } = useMemo(() => buildQrMatrix(label), [label]);
+  // const finders = [
+  //   [0, 0],
+  //   [0, size - 7],
+  //   [size - 7, 0],
+  // ];
 
 
   return (

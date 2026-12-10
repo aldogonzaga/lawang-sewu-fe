@@ -1254,30 +1254,7 @@ function ScanPage({ bookings, setBookings, token, onRefresh }) {
       <div className="flex-1 bg-white px-5 md:px-6 lg:px-8 py-6 pb-8">
         <div className="max-w-7xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-8 items-start">
           <div className="space-y-4">
-            <div className="rounded-2xl bg-[#17382A] p-6 shadow-sm">
-              <div className="relative mx-auto w-full max-w-[320px] aspect-square flex items-center justify-center">
-                <span className="absolute top-0 left-0 w-10 h-10 border-t-2 border-l-2 border-[#4E7160] rounded-tl-lg" />
-                <span className="absolute top-0 right-0 w-10 h-10 border-t-2 border-r-2 border-[#4E7160] rounded-tr-lg" />
-                <span className="absolute bottom-0 left-0 w-10 h-10 border-b-2 border-l-2 border-[#4E7160] rounded-bl-lg" />
-                <span className="absolute bottom-0 right-0 w-10 h-10 border-b-2 border-r-2 border-[#4E7160] rounded-br-lg" />
-                <div className="w-[46%] aspect-square bg-white rounded-md p-1.5">
-                  <PseudoQr seed={valid?.code || 'LW-SCAN'} />
-                </div>
-              </div>
-              <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-[#D9E5DC]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#3DDC84]" />
-                <span>Siap memindai</span>
-              </div>
-              <div className="mt-3 flex justify-center">
-                <button
-                  type="button"
-                  onClick={simulate}
-                  className="h-8 px-4 rounded-full border border-[#4E7160] text-[11px] font-semibold text-[#E8F0EA] hover:bg-white/10 cursor-pointer"
-                >
-                  Simulasikan scan
-                </button>
-              </div>
-            </div>
+            <QrCameraScanner key={scannerSession} onDecode={validate} />
 
             {result && !result.ok && (
               <div className="rounded-xl bg-[#FBDADC] border border-[#F0B9BE] px-4 py-3 flex items-center gap-3">
