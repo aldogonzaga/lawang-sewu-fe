@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, User, X } from 'lucide-react';
-import loginHeroBackground from '../assets/login-hero-bg.png';
 import museumLogo from '../assets/museum-logo.png';
+import museumNew from '../assets/login-reg.png';
 import { TopRightCloudOrnament, LoginCloudCornerWeb } from '../Ornaments';
 import { BottomMegamendungOrnament } from '../components/VisitorVisuals';
 
@@ -36,15 +36,11 @@ export default function AuthPage({
       )}
 
       <div className="w-full min-h-screen grid grid-cols-1 md:grid-cols-12 items-stretch">
-        <div
-          className="relative hidden md:flex flex-col items-center bg-[#F8F0E7] overflow-hidden md:col-span-5 xl:col-span-4 md:h-screen md:min-h-[600px] md:sticky md:top-0"
-          role="img"
-          aria-label="Ilustrasi Museum Lawang Sewu"
-        >
+        <div className="absolute left-1/2 top-1/2 z-0 aspect-square w-[82%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-8 border-[#FAF4E8] shadow-xl">
           <img
-            src={loginHeroBackground}
+            src={museumNew}
             alt=""
-            className="absolute inset-0 w-full h-full object-cover object-bottom md:object-center"
+            className="h-full w-full object-cover object-center"
           />
           <div className="absolute inset-x-0 top-0 z-10 flex justify-center pt-6 md:pt-8">
             <img
