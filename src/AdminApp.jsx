@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import heroImage from './assets/hero.webp';
-import loginHeroBackground from './assets/login-hero-bg.png';
+import museumNew from './assets/login-reg.png';
 import museumLogo from './assets/museum-logo.png';
 import { TopRightCloudOrnament, LoginCloudCornerWeb } from './Ornaments';
 import { adminApi, tokenStorage } from './utils/api';
 import QrCameraScanner from './components/QrCameraScanner';
+
 import {
   AlertTriangle,
   ArrowRight,
@@ -221,9 +222,8 @@ function Pagination({ page, perPage, total, onPage }) {
             key={n}
             type="button"
             onClick={() => onPage(n)}
-            className={`w-7 h-7 rounded-md border text-xs font-semibold cursor-pointer ${
-              n === page ? 'bg-[#1B3B2B] border-[#1B3B2B] text-white' : 'bg-white border-[#E3DAC6] text-[#18211C]'
-            }`}
+            className={`w-7 h-7 rounded-md border text-xs font-semibold cursor-pointer ${n === page ? 'bg-[#1B3B2B] border-[#1B3B2B] text-white' : 'bg-white border-[#E3DAC6] text-[#18211C]'
+              }`}
           >
             {n}
           </button>
@@ -318,18 +318,22 @@ function AdminLogin({ onLogin, onBack }) {
     <div className="min-h-screen w-full bg-[#F6EFE0] text-[#18211C] relative overflow-x-hidden">
       <div className="w-full min-h-screen grid grid-cols-1 md:grid-cols-12 items-stretch">
         <div
-          className="relative hidden md:flex flex-col items-center bg-[#F8F0E7] overflow-hidden md:col-span-5 xl:col-span-4 md:h-screen md:min-h-[600px] md:sticky md:top-0"
+          className="relative hidden overflow-hidden bg-[#FFF5DC] md:col-span-6 md:block md:h-screen md:min-h-[600px] xl:col-span-6"
           role="img"
           aria-label="Ilustrasi Museum Lawang Sewu"
         >
-          <img src={loginHeroBackground} alt="" className="absolute inset-0 w-full h-full object-cover object-center" />
-          <div className="absolute inset-x-0 top-0 z-10 flex justify-center pt-6 md:pt-8">
+          <div className="absolute inset-y-0 -left-4 w-[calc(100%+1rem)] overflow-hidden rounded-r-[63%]">
             <img
-              src={museumLogo}
-              alt="Museum Lawang Sewu — Ticket Reservation"
-              className="w-[62%] max-w-[260px] h-auto object-contain drop-shadow-sm"
+              src={museumNew}
+              alt=""
+              className="h-full w-full scale-[1.04] object-cover object-center"
             />
           </div>
+          <img
+            src={museumLogo}
+            alt="Museum Lawang Sewu — Ticket Reservation"
+            className="absolute left-[24%] top-[8%] z-10 w-[48%] max-w-[300px] drop-shadow-sm"
+          />
         </div>
 
         <div className="md:col-span-7 xl:col-span-8 flex flex-col justify-between bg-[#FFF5DC] relative overflow-hidden min-h-screen">
@@ -422,7 +426,7 @@ function AdminLogin({ onLogin, onBack }) {
           <LoginCloudCornerWeb className="hidden md:block pointer-events-none w-[48%] lg:w-[44%] max-w-[460px] ml-auto h-auto z-10 align-bottom" />
         </div>
       </div>
-    </div>  
+    </div>
   );
 }
 
@@ -443,9 +447,8 @@ function AdminShell({ page, onNavigate, onLogout, children }) {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 shrink-0 bg-[#17382A] text-[#F4EBD3] transition-all duration-200 lg:sticky lg:top-0 lg:h-screen ${
-          open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0 lg:w-0 lg:overflow-hidden'
-        }`}
+        className={`fixed inset-y-0 left-0 z-40 w-64 shrink-0 bg-[#17382A] text-[#F4EBD3] transition-all duration-200 lg:sticky lg:top-0 lg:h-screen ${open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0 lg:w-0 lg:overflow-hidden'
+          }`}
       >
         <div className="w-64 h-full flex flex-col">
           <div className="px-5 pt-7 pb-5 flex justify-center">
@@ -464,9 +467,8 @@ function AdminShell({ page, onNavigate, onLogout, children }) {
                   key={id}
                   type="button"
                   onClick={() => go(id)}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] font-medium text-left transition-colors cursor-pointer ${
-                    active ? 'bg-white/12 text-white font-semibold' : 'text-[#D9D2BC] hover:bg-white/6'
-                  }`}
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] font-medium text-left transition-colors cursor-pointer ${active ? 'bg-white/12 text-white font-semibold' : 'text-[#D9D2BC] hover:bg-white/6'
+                    }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
                   <span>{label}</span>
@@ -841,9 +843,8 @@ function TicketsPage({ tickets, setTickets, token }) {
                         type="button"
                         onClick={() => toggleActive(t)}
                         title="Klik untuk mengubah status"
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
-                          t.active ? 'bg-[#CDEBD6] text-[#1E6B3A]' : 'bg-[#E6E2D6] text-[#6C736F]'
-                        }`}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${t.active ? 'bg-[#CDEBD6] text-[#1E6B3A]' : 'bg-[#E6E2D6] text-[#6C736F]'
+                          }`}
                       >
                         {t.active ? 'Aktif' : 'Nonaktif'}
                       </button>
