@@ -469,8 +469,6 @@ export default function App() {
       cancelled = true;
     };
   }, [commitNavigation, loadVisitorBookings]);
-  tokenStorage.setVisitor(token, true);
-}, []);
 
 const handleStartBooking = (ticketId = null) => {
   if (!tokenStorage.getVisitor()) {
