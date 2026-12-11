@@ -157,17 +157,6 @@ export default function AuthPage({
                       />
                       <span>Ingat saya</span>
                     </label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setForgotEmail('');
-                        setForgotMessage('');
-                        setShowForgotModal(true);
-                      }}
-                      className="text-[#1B3B2B] font-medium hover:underline cursor-pointer"
-                    >
-                      Lupa password?
-                    </button>
                   </div>
 
                   <button
@@ -317,51 +306,6 @@ export default function AuthPage({
           <LoginCloudCornerWeb className="hidden md:block pointer-events-none w-[48%] lg:w-[44%] max-w-[460px] ml-auto h-auto z-10 align-bottom" />
         </div>
       </div>
-
-      {showForgotModal && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-[#FAF4E8] border border-[#DFD0B3] p-5 shadow-xl">
-            <div className="flex items-center justify-between mb-3">
-              <h3
-                className="text-xl font-bold text-[#1B3B2B]"
-                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-              >
-                Lupa Password
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowForgotModal(false)}
-                className="p-1 rounded-lg hover:bg-[#EFE4CE] text-[#18211C] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs text-[#4B524E] mb-3 leading-relaxed">
-              Masukkan alamat email yang terdaftar untuk menerima instruksi reset password.
-            </p>
-            <form onSubmit={onForgotSubmit} className="space-y-3">
-              <input
-                type="email"
-                placeholder="nama@email.com"
-                value={forgotEmail}
-                onChange={(e) => setForgotEmail(e.target.value)}
-                className="w-full h-10 px-3.5 rounded-xl bg-white border border-[#DED4C2] text-sm focus:outline-none focus:border-[#1B3B2B]"
-              />
-              {forgotMessage && (
-                <p className="text-xs text-[#1B3B2B] bg-[#E8F3EC] border border-[#B7D8C2] rounded-xl px-3 py-2">
-                  {forgotMessage}
-                </p>
-              )}
-              <button
-                type="submit"
-                className="w-full h-10 rounded-xl bg-[#1B3B2B] text-[#FAF4E8] text-xs font-semibold hover:bg-[#132B1F] cursor-pointer"
-              >
-                Kirim Instruksi Reset
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

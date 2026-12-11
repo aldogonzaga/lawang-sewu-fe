@@ -404,16 +404,6 @@ function AdminLogin({ onLogin, onBack }) {
                     />
                     <span>Ingat saya</span>
                   </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setError('');
-                      setNote('Hubungi pengelola sistem untuk mengatur ulang password admin.');
-                    }}
-                    className="text-[#1B3B2B] font-medium hover:underline cursor-pointer"
-                  >
-                    Lupa password?
-                  </button>
                 </div>
 
                 <button

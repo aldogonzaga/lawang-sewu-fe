@@ -87,10 +87,6 @@ export default function App() {
   const [successToast, setSuccessToast] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  // Modal Lupa Password
-  const [showForgotModal, setShowForgotModal] = useState(false);
-  const [forgotEmail, setForgotEmail] = useState('');
-  const [forgotMessage, setForgotMessage] = useState('');
 
   // Mode admin & tab utama dashboard
   const [adminMode, setAdminMode] = useState(initialRoute.adminMode);
