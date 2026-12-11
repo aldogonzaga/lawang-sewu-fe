@@ -484,6 +484,27 @@ export default function App() {
     }
   };
 
+  useEffect(() => {
+  const hash = window.location.hash;
+  if (!hash.startsWith('#google-auth?')) return;
+
+  const params = new URLSearchParams(hash.slice(hash.indexOf('?') + 1));
+  const token = params.get('token');
+
+  if (!token) {
+    setErrorMessage('Login Google tidak mengembalikan token.');
+    window.history.replaceState({}, document.title, window.location.pathname);
+    return;
+  }
+
+  tokenStorage.setVisitor(token, true);
+
+  // Bersihkan token dari address bar, lalu muat ulang supaya alur auth
+  // aplikasi yang sudah ada mengambil sesi tersimpan.
+  window.history.replaceState({}, document.title, window.location.pathname);
+  window.location.reload();
+}, []);
+
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
