@@ -37,11 +37,11 @@ export default function AuthPage({
 
       <div className="w-full min-h-screen grid grid-cols-1 md:grid-cols-12 items-stretch">
         <div className="relative hidden overflow-hidden bg-[#FFF5DC] md:col-span-5 md:block md:h-screen md:min-h-[600px] xl:col-span-6">
-          <div className="absolute inset-0 overflow-hidden rounded-r-[25%]">
+          <div className="absolute inset-y-0 -left-4 w-[calc(100%+1rem)] overflow-hidden rounded-r-[40%]">
             <img
               src={museumNew}
               alt=""
-              className="h-full w-full object-cover object-center"
+              className="h-full w-full scale-[1.04] object-cover object-center"
             />
           </div>
 
