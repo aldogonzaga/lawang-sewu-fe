@@ -502,22 +502,6 @@ export default function App() {
     }
   };
 
-  useEffect(() => {
-    const hash = window.location.hash;
-    if (!hash.startsWith('#google-auth?')) return;
-
-    const params = new URLSearchParams(hash.slice(hash.indexOf('?') + 1));
-    const token = params.get('token');
-
-    window.history.replaceState({}, document.title, window.location.pathname);
-
-    if (!token) {
-      setErrorMessage('Login Google tidak mengembalikan token.');
-      return;
-    }
-
-    tokenStorage.setVisitor(token, true);
-  }, []);
 
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
