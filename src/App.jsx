@@ -479,7 +479,7 @@ export default function App() {
 
       window.location.assign(res.url);
     } catch (err) {
-      setErrorMessage(err.message || 'Gagal membuka login Google.');
+      setErrorMessage(err.message || 'Gagal membuka login Google.'); //e
       setIsLoading(false);
     }
   };
