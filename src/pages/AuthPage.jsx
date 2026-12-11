@@ -36,21 +36,20 @@ export default function AuthPage({
       )}
 
       <div className="w-full min-h-screen grid grid-cols-1 md:grid-cols-12 items-stretch">
-        <div className="relative hidden md:flex items-center justify-center overflow-hidden bg-[#F8F0E7] md:col-span-5 xl:col-span-4 md:h-screen md:min-h-[600px]">
-          <div className="relative aspect-square w-[82%] max-w-[620px] overflow-hidden rounded-full border-8 border-[#FAF4E8] shadow-xl">
+        <div className="relative hidden overflow-hidden bg-[#F8F0E7] md:col-span-5 md:block md:h-screen md:min-h-[600px] xl:col-span-4">
+          <div className="absolute inset-0 overflow-hidden rounded-r-[50%]">
             <img
               src={museumNew}
               alt=""
               className="h-full w-full object-cover object-center"
             />
-            <div className="absolute inset-x-0 top-0 z-10 flex justify-center pt-6 md:pt-8">
-              <img
-                src={museumLogo}
-                alt="Museum Lawang Sewu — Ticket Reservation"
-                className="w-[62%] max-w-[260px] h-auto object-contain drop-shadow-sm"
-              />
-            </div>
           </div>
+
+          <img
+            src={museumLogo}
+            alt="Museum Lawang Sewu — Ticket Reservation"
+            className="absolute left-[24%] top-[8%] z-10 w-[36%] max-w-[220px] drop-shadow-sm"
+          />
         </div>
 
         <div className="md:col-span-7 xl:col-span-8 flex flex-col justify-between bg-[#FAF4E8] md:bg-[#FFF5DC] relative overflow-hidden min-h-screen">
