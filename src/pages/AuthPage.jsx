@@ -9,7 +9,6 @@ export default function AuthPage({
   mode,
   onSwitchMode,
   onBackToWelcome,
-  onOpenAdmin,
   loginData,
   setLoginData,
   registerData,
@@ -220,15 +219,6 @@ export default function AuthPage({
                       className="font-bold text-[#1B3B2B] hover:underline cursor-pointer"
                     >
                       Daftar di sini
-                    </button>
-                  </p>
-                  <p className="text-center text-[11px] text-[#6C736F]">
-                    <button
-                      type="button"
-                      onClick={onOpenAdmin}
-                      className="hover:text-[#1B3B2B] hover:underline cursor-pointer"
-                    >
-                      admin
                     </button>
                   </p>
                 </form>
