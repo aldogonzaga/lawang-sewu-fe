@@ -93,6 +93,8 @@ export const publicApi = {
 };
 
 export const visitorApi = {
+  googleRedirect: () => 
+  apiRequest('/api/auth/google/redirect'),
   login: (identifier, password) =>
     apiRequest('/api/auth/login', { method: 'POST', body: { identifier, password } }),
   register: (name, email, password) =>

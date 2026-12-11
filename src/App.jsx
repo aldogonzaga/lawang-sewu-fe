@@ -466,8 +466,22 @@ export default function App() {
     }
   };
 
-  const handleGoogleLogin = () => {
-    setErrorMessage('Masuk dengan Google belum tersedia. Gunakan akun terdaftar atau daftar akun baru.');
+  const handleGoogleLogin = async () => {
+    setErrorMessage('');
+    setIsLoading(true);
+
+    try {
+      const res = await visitorApi.googleRedirect();
+
+      if (!res?.url) {
+        throw new Error('URL login Google tidak diterima dari backend.');
+      }
+
+      window.location.assign(res.url);
+    } catch (err) {
+      setErrorMessage(err.message || 'Gagal membuka login Google.');
+      setIsLoading(false);
+    }
   };
 
   const handleRegisterSubmit = async (e) => {
