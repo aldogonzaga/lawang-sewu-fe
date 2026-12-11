@@ -135,16 +135,66 @@ export default function App() {
     const params = new URLSearchParams(hash.slice(hash.indexOf('?') + 1));
     const token = params.get('token');
 
+    // Hapus token dari address bar segera setelah membacanya.
+    window.history.replaceState(
+      {},
+      document.title,
+      `${window.location.pathname}#beranda`
+    );
+
     if (!token) {
       setErrorMessage('Login Google tidak mengembalikan token.');
-      window.history.replaceState({}, document.title, '/');
+      commitNavigation(
+        { view: 'login', activeTab: 'beranda' },
+        { replace: true }
+      );
       return;
     }
 
-    tokenStorage.setVisitor(token, true);
-    window.history.replaceState({}, document.title, '/');
-    window.location.reload();
-  }, []);
+    let cancelled = false;
+
+    (async () => {
+      try {
+        // Validasi token sebelum menyimpannya sebagai sesi.
+        const res = await visitorApi.me(token);
+        if (cancelled) return;
+
+        tokenStorage.setVisitor(token, true);
+        setActiveUser(res.user);
+
+        await loadVisitorBookings(token);
+        if (cancelled) return;
+
+        commitNavigation(
+          {
+            adminMode: false,
+            view: 'dashboard',
+            activeTab: 'beranda',
+            showPaymentScreen: false,
+            paymentResult: null,
+            showYourTicketScreen: false,
+            showDownloadedScreen: false,
+            showHistoryModal: false,
+            selectedTicketDetail: null,
+          },
+          { replace: true }
+        );
+      } catch (err) {
+        if (cancelled) return;
+
+        tokenStorage.clearVisitor();
+        setErrorMessage(err.message || 'Gagal memvalidasi login Google.');
+        commitNavigation(
+          { view: 'login', activeTab: 'beranda' },
+          { replace: true }
+        );
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [commitNavigation, loadVisitorBookings]);
 
   const navSnapshotRef = useRef({
     app: 'lawang-sewu-visitor',
