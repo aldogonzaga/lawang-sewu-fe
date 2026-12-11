@@ -315,10 +315,6 @@ export default function HomePage({
             </div>
           ))}
         </div>
-
-        <div className="text-sm text-[#5A625D] pt-1">
-          Jl. Pemuda No. 148, Semarang, Jawa Tengah
-        </div>
       </div>
 
       <div className="md:hidden text-[10px] text-[#5A625D] space-y-0.5 pb-2 pt-2 border-t border-[#DDD2BE]">
