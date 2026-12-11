@@ -128,6 +128,24 @@ export default function App() {
   const [historyPage, setHistoryPage] = useState(1);
   const [selectedTicketDetail, setSelectedTicketDetail] = useState(null);
 
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash.startsWith('#google-auth?')) return;
+
+    const params = new URLSearchParams(hash.slice(hash.indexOf('?') + 1));
+    const token = params.get('token');
+
+    if (!token) {
+      setErrorMessage('Login Google tidak mengembalikan token.');
+      window.history.replaceState({}, document.title, '/');
+      return;
+    }
+
+    tokenStorage.setVisitor(token, true);
+    window.history.replaceState({}, document.title, '/');
+    window.location.reload();
+  }, []);
+
   const navSnapshotRef = useRef({
     app: 'lawang-sewu-visitor',
     adminMode: initialRoute.adminMode,
@@ -479,31 +497,31 @@ export default function App() {
 
       window.location.assign(res.url);
     } catch (err) {
-      setErrorMessage(err.message || 'Gagal membuka login Google.'); //e
+      setErrorMessage(err.message || 'Gagal membuka login Google.');
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-  const hash = window.location.hash;
-  if (!hash.startsWith('#google-auth?')) return;
+    const hash = window.location.hash;
+    if (!hash.startsWith('#google-auth?')) return;
 
-  const params = new URLSearchParams(hash.slice(hash.indexOf('?') + 1));
-  const token = params.get('token');
+    const params = new URLSearchParams(hash.slice(hash.indexOf('?') + 1));
+    const token = params.get('token');
 
-  if (!token) {
-    setErrorMessage('Login Google tidak mengembalikan token.');
+    if (!token) {
+      setErrorMessage('Login Google tidak mengembalikan token.');
+      window.history.replaceState({}, document.title, window.location.pathname);
+      return;
+    }
+
+    tokenStorage.setVisitor(token, true);
+
+    // Bersihkan token dari address bar, lalu muat ulang supaya alur auth
+    // aplikasi yang sudah ada mengambil sesi tersimpan.
     window.history.replaceState({}, document.title, window.location.pathname);
-    return;
-  }
-
-  tokenStorage.setVisitor(token, true);
-
-  // Bersihkan token dari address bar, lalu muat ulang supaya alur auth
-  // aplikasi yang sudah ada mengambil sesi tersimpan.
-  window.history.replaceState({}, document.title, window.location.pathname);
-  window.location.reload();
-}, []);
+    window.location.reload();
+  }, []);
 
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
