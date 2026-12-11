@@ -36,18 +36,20 @@ export default function AuthPage({
       )}
 
       <div className="w-full min-h-screen grid grid-cols-1 md:grid-cols-12 items-stretch">
-        <div className="absolute left-1/2 top-1/2 z-0 aspect-square w-[82%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-8 border-[#FAF4E8] shadow-xl">
-          <img
-            src={museumNew}
-            alt=""
-            className="h-full w-full object-cover object-center"
-          />
-          <div className="absolute inset-x-0 top-0 z-10 flex justify-center pt-6 md:pt-8">
+        <div className="relative hidden md:flex items-center justify-center overflow-hidden bg-[#F8F0E7] md:col-span-5 xl:col-span-4 md:h-screen md:min-h-[600px]">
+          <div className="relative aspect-square w-[82%] max-w-[620px] overflow-hidden rounded-full border-8 border-[#FAF4E8] shadow-xl">
             <img
-              src={museumLogo}
-              alt="Museum Lawang Sewu — Ticket Reservation"
-              className="w-[62%] max-w-[260px] h-auto object-contain drop-shadow-sm"
+              src={museumNew}
+              alt=""
+              className="h-full w-full object-cover object-center"
             />
+            <div className="absolute inset-x-0 top-0 z-10 flex justify-center pt-6 md:pt-8">
+              <img
+                src={museumLogo}
+                alt="Museum Lawang Sewu — Ticket Reservation"
+                className="w-[62%] max-w-[260px] h-auto object-contain drop-shadow-sm"
+              />
+            </div>
           </div>
         </div>
 
