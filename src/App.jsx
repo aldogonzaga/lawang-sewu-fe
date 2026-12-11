@@ -128,73 +128,6 @@ export default function App() {
   const [historyPage, setHistoryPage] = useState(1);
   const [selectedTicketDetail, setSelectedTicketDetail] = useState(null);
 
-  useEffect(() => {
-  const hash = window.location.hash;
-  if (!hash.startsWith('#google-auth?')) return;
-
-  const params = new URLSearchParams(hash.slice(hash.indexOf('?') + 1));
-  const token = params.get('token');
-
-  window.history.replaceState({}, document.title, `${window.location.pathname}#beranda`);
-
-  if (!token) {
-    setErrorMessage('Login Google tidak mengembalikan token.');
-    return;
-  }
-
-  let cancelled = false;
-
-  (async () => {
-    try {
-      const res = await visitorApi.me(token);
-      if (cancelled) return;
-
-      tokenStorage.setVisitor(token, true);
-      setActiveUser(res.user);
-      await loadVisitorBookings(token);
-
-      commitNavigation(
-        {
-          view: 'dashboard',
-          activeTab: 'beranda',
-          showPaymentScreen: false,
-          paymentResult: null,
-          showYourTicketScreen: false,
-          showDownloadedScreen: false,
-          showHistoryModal: false,
-          selectedTicketDetail: null,
-        },
-        { replace: true }
-      );
-    } catch (err) {
-      if (cancelled) return;
-      tokenStorage.clearVisitor();
-      setErrorMessage(err.message || 'Gagal memvalidasi login Google.');
-    }
-  })();
-
-  return () => {
-    cancelled = true;
-  };
-}, [commitNavigation, loadVisitorBookings]);
-
-  useEffect(() => {
-    const hash = window.location.hash;
-    if (!hash.startsWith('#google-auth?')) return;
-
-    const params = new URLSearchParams(hash.slice(hash.indexOf('?') + 1));
-    const token = params.get('token');
-
-    if (!token) {
-      setErrorMessage('Login Google tidak mengembalikan token.');
-      window.history.replaceState({}, document.title, '/');
-      return;
-    }
-
-    tokenStorage.setVisitor(token, true);
-    window.history.replaceState({}, document.title, '/');
-    window.location.reload();
-  }, []);
 
   const navSnapshotRef = useRef({
     app: 'lawang-sewu-visitor',
@@ -474,6 +407,23 @@ export default function App() {
     resetBookingFlow(tab);
   };
 
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash.startsWith('#google-auth?')) return;
+
+    const params = new URLSearchParams(hash.slice(hash.indexOf('?') + 1));
+    const token = params.get('token');
+
+    window.history.replaceState({}, document.title, window.location.pathname);
+
+    if (!token) {
+      setErrorMessage('Login Google tidak mengembalikan token.');
+      return;
+    }
+
+    tokenStorage.setVisitor(token, true);
+  }, []);
+
   const handleStartBooking = (ticketId = null) => {
     if (!tokenStorage.getVisitor()) {
       setErrorMessage('');
@@ -553,21 +503,21 @@ export default function App() {
   };
 
   useEffect(() => {
-  const hash = window.location.hash;
-  if (!hash.startsWith('#google-auth?')) return;
+    const hash = window.location.hash;
+    if (!hash.startsWith('#google-auth?')) return;
 
-  const params = new URLSearchParams(hash.slice(hash.indexOf('?') + 1));
-  const token = params.get('token');
+    const params = new URLSearchParams(hash.slice(hash.indexOf('?') + 1));
+    const token = params.get('token');
 
-  window.history.replaceState({}, document.title, window.location.pathname);
+    window.history.replaceState({}, document.title, window.location.pathname);
 
-  if (!token) {
-    setErrorMessage('Login Google tidak mengembalikan token.');
-    return;
-  }
+    if (!token) {
+      setErrorMessage('Login Google tidak mengembalikan token.');
+      return;
+    }
 
-  tokenStorage.setVisitor(token, true);
-}, []);
+    tokenStorage.setVisitor(token, true);
+  }, []);
 
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
