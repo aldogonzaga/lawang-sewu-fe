@@ -590,20 +590,6 @@ export default function App() {
     }
   };
 
-  const handleForgotSubmit = async (e) => {
-    e.preventDefault();
-    if (!forgotEmail.trim()) {
-      setForgotMessage('Masukkan email terdaftar Anda terlebih dahulu.');
-      return;
-    }
-    try {
-      const res = await visitorApi.forgotPassword(forgotEmail.trim());
-      setForgotMessage(res.message);
-    } catch (err) {
-      setForgotMessage(err.message || 'Gagal mengirim instruksi reset password.');
-    }
-  };
-
   // ==========================================================================
   // HANDLER PEMESANAN, PEMBAYARAN, TIKET & UNDUHAN
   // ==========================================================================
@@ -855,11 +841,6 @@ export default function App() {
         setErrorMessage={setErrorMessage}
         successToast={successToast}
         isLoading={isLoading}
-        forgotEmail={forgotEmail}
-        setForgotEmail={setForgotEmail}
-        forgotMessage={forgotMessage}
-        setForgotMessage={setForgotMessage}
-        onForgotSubmit={handleForgotSubmit}
       />
     );
   }

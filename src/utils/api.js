@@ -99,8 +99,6 @@ export const visitorApi = {
     apiRequest('/api/auth/google/redirect'),
   register: (name, email, password) =>
     apiRequest('/api/auth/register', { method: 'POST', body: { name, email, password } }),
-  forgotPassword: (email) =>
-    apiRequest('/api/auth/forgot-password', { method: 'POST', body: { email } }),
   me: (token) => apiRequest('/api/auth/me', { token }),
   logout: (token) => apiRequest('/api/auth/logout', { method: 'POST', token }),
   getBookings: (token) => apiRequest('/api/bookings', { token }),
