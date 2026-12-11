@@ -20,13 +20,6 @@ export default function AuthPage({
   setErrorMessage,
   successToast,
   isLoading,
-  showForgotModal,
-  setShowForgotModal,
-  forgotEmail,
-  setForgotEmail,
-  forgotMessage,
-  setForgotMessage,
-  onForgotSubmit,
 }) {
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);

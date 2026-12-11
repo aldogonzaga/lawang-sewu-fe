@@ -855,8 +855,6 @@ export default function App() {
         setErrorMessage={setErrorMessage}
         successToast={successToast}
         isLoading={isLoading}
-        showForgotModal={showForgotModal}
-        setShowForgotModal={setShowForgotModal}
         forgotEmail={forgotEmail}
         setForgotEmail={setForgotEmail}
         forgotMessage={forgotMessage}
