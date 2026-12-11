@@ -417,7 +417,7 @@ export default function App() {
     if (!hash.startsWith('#google-auth?')) return;
 
     const params = new URLSearchParams(hash.slice(hash.indexOf('?') + 1));
-    const token = params.get('
+    const token = params.get('token');
 
     // Buang token dari address bar.
     window.history.replaceState(
