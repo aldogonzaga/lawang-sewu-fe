@@ -36,7 +36,7 @@ export default function AuthPage({
       )}
 
       <div className="w-full min-h-screen grid grid-cols-1 md:grid-cols-12 items-stretch">
-        <div className="relative hidden overflow-hidden bg-[#FFF5DC] md:col-span-5 md:block md:h-screen md:min-h-[600px] xl:col-span-4">
+        <div className="relative hidden overflow-hidden bg-[#FFF5DC] md:col-span-5 md:block md:h-screen md:min-h-[600px] xl:col-span-6">
           <div className="absolute inset-0 overflow-hidden rounded-r-[50%]">
             <img
               src={museumNew}
@@ -52,7 +52,7 @@ export default function AuthPage({
           />
         </div>
 
-        <div className="md:col-span-7 xl:col-span-8 flex flex-col justify-between bg-[#FAF4E8] md:bg-[#FFF5DC] relative overflow-hidden min-h-screen">
+        <div className="md:col-span-7 xl:col-span-6 flex flex-col justify-between bg-[#FAF4E8] md:bg-[#FFF5DC] relative overflow-hidden min-h-screen">
           <div className="flex items-center justify-between px-5 pt-5 md:hidden z-20">
             <button
               type="button"
