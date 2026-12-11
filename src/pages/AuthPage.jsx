@@ -37,7 +37,7 @@ export default function AuthPage({
 
       <div className="w-full min-h-screen grid grid-cols-1 md:grid-cols-12 items-stretch">
         <div className="relative hidden overflow-hidden bg-[#FFF5DC] md:col-span-5 md:block md:h-screen md:min-h-[600px] xl:col-span-6">
-          <div className="absolute inset-0 overflow-hidden rounded-r-[50%]">
+          <div className="absolute inset-0 overflow-hidden rounded-r-[25%]">
             <img
               src={museumNew}
               alt=""
@@ -48,7 +48,7 @@ export default function AuthPage({
           <img
             src={museumLogo}
             alt="Museum Lawang Sewu — Ticket Reservation"
-            className="absolute left-[24%] top-[8%] z-10 w-[36%] max-w-[220px] drop-shadow-sm"
+            className="absolute left-[24%] top-[8%] z-10 w-[48%] max-w-[300px] drop-shadow-sm"
           />
         </div>
 
