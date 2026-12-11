@@ -90,10 +90,6 @@ export default function BookingPage({
                   Midtrans (QRIS)
                 </span>
               </div>
-
-              <span className="px-4 py-1.5 rounded-lg border border-[#A8A08E] bg-white text-[11px] font-bold text-[#18211C] tracking-wide shrink-0">
-                PILIH
-              </span>
             </button>
           </div>
 
