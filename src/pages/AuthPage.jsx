@@ -215,7 +215,7 @@ export default function AuthPage({
                       type="button"
                       onClick={() => {
                         setErrorMessage('');
-                        onBackToWelcome();
+                        onSwitchMode('register');
                       }}
                       className="font-bold text-[#1B3B2B] hover:underline cursor-pointer"
                     >
